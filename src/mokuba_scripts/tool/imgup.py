@@ -1,17 +1,20 @@
-import threading
-import tkinter as tk
-import pyperclip
-import FreeSimpleGUI as sg
-from PIL import Image
 import torch
+from PIL import Image
 
 from ..common.upscaler import mokuup
-from ..common.icon import green_icon
-from .. import home_dir
+from ..common.icon import (
+	green_icon,
+	red_icon
+)
+
+eee="_imgup"
 
 def up_func(path,up_path,win=None):
 	if win!=None:
-		win["RUN"].update(disabled=True)
+		win.set_icon(pngbase64=red_icon)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].update(disabled=True)
 	if torch.cuda.is_available():
 		d="cuda"
 	elif torch.backends.mps.is_available():
@@ -35,78 +38,15 @@ def up_func(path,up_path,win=None):
 			out_path=path.replace(".png","_x"+str(s)+".png")
 			img.save(out_path, "PNG")
 		if win!=None:
-			win["info"].update("fin")
-			win["RUN"].update(disabled=False)
+			win["info"+eee].update("fin")
+			win.set_icon(pngbase64=green_icon)
+			for k in win.key_dict:
+				if k.startswith("RUN"):
+					win[k].update(disabled=False)
 	except:
 		if win!=None:
-			win["info"].update("error")
-			win["RUN"].update(disabled=False)
-
-def gui():
-	inters=["NEAREST","BOX","LANCZOS","HAMMING","BICUBIC","BILINEAR","select file"]
-	keys=[
-		'input_pic'
-	]
-	grp_rclick_menu={}
-	for key in keys:
-		grp_rclick_menu[key]=[
-			"",
-			[
-				"-copy-::"+key,"-cut-::"+key,"-paste-::"+key
-			]
-		]
-	
-	layout =[
-		[sg.Text("input file")],
-		[sg.InputText(key='input_pic',right_click_menu=grp_rclick_menu["input_pic"]),sg.FileBrowse('input file', file_types=(('input file', '.jpg'),('input file', '.png'),),initial_folder=home_dir)],
-		[sg.Text("upscaler")],
-		[sg.Combo(default_value="NEAREST",key="up",values=inters,enable_events = True)],
-		[sg.Text("information",key="info")],
-		[sg.Button('RUN'),sg.Button('EXIT')]
-	]
-	window = sg.Window('imgup', layout,icon=green_icon)
-
-	while True:
-		event, values = window.read()
-		if event in (sg.WIN_CLOSED, 'EXIT'):
-			break
-
-		elif event=="RUN":
-			if values["input_pic"]!="":
-				thread1 = threading.Thread(target=up_func,args=(values["input_pic"],values["up"],window))
-				thread1.start()
-
-		elif event=="up":
-			if values["up"]=="select file":
-				path = sg.popup_get_file('upscaler file',title="select upscaler file",file_types=(('upscaler file', '.pth'),),initial_folder=home_dir)
-				if path!=None:
-					window["up"].update(path)
-				else:
-					window["up"].update("NEAREST")
-					
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-				
-	window.close()
+			win["info"+eee].update("error")
+			win.set_icon(pngbase64=green_icon)
+			for k in win.key_dict:
+				if k.startswith("RUN"):
+					win[k].update(disabled=False)

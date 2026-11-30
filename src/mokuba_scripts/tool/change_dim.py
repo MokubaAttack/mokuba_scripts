@@ -8,9 +8,14 @@ from ..common.icon import (
 	green_icon,
 	red_icon
 )
-from .. import home_dir
+
+choices=[
+	"fp32","fp16","bf16"
+]
 
 CLAMP_QUANTILE=0.99
+
+eee="_change_dim"
 
 def str_to_dtype(p):
 	if p == "bf16":
@@ -20,7 +25,7 @@ def str_to_dtype(p):
 	else:
 		return torch.float
 
-def changedim(
+def change_func(
 	path="",
 	precision="float",
 	save_precision="fp16",
@@ -31,8 +36,10 @@ def changedim(
 ):
 	if win!=None:
 		win.set_icon(pngbase64=red_icon)
-		win["RUN"].update(disabled=True)
-		win["info"].update("changing")
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=True)
+		win["info"+eee].update("changing")
 	merge_dtype = str_to_dtype(precision)
 	save_dtype = str_to_dtype(save_precision)
 	
@@ -48,8 +55,10 @@ def changedim(
 	except:
 		if win!=None:
 			win.set_icon(pngbase64=green_icon)
-			win["RUN"].update(disabled=False)
-			win["info"].update("error : I couldn't load lora.")
+			for k in win.key_dict:
+				if k.startswith("RUN"):
+					win[k].Update(disabled=False)
+			win["info"+eee].update("error : I couldn't load lora.")
 		else:
 			print("error : I couldn't load lora.")
 		return
@@ -76,8 +85,10 @@ def changedim(
 		except:
 			if win!=None:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].update(disabled=False)
-				win["info"].update("error : lora dosen't be supported.")
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+				win["info"+eee].update("error : lora dosen't be supported.")
 			else:
 				print("error : lora dosen't be supported.")
 			return
@@ -151,88 +162,7 @@ def changedim(
 	
 	save_file(merged_lora_sd,save_to,metadata=meta_dict)
 	win.set_icon(pngbase64=green_icon)
-	win["RUN"].update(disabled=False)
-	win["info"].update("fin")
-
-def gui():
-	import FreeSimpleGUI as sg
-	import tkinter as tk
-	import threading
-	import pyperclip
-	
-	choices=[
-		"fp32","fp16","bf16"
-	]
-	
-	keys=['ckpt',"dim"]
-	grp_rclick_menu={}
-	for key in keys:
-		grp_rclick_menu[key]=[
-			"",
-			[
-				"-copy-::"+key,"-cut-::"+key,"-paste-::"+key
-			]
-		]
-		
-	layout =[
-		[
-			sg.Text("lora"),
-			sg.InputText(key='ckpt',right_click_menu=grp_rclick_menu["ckpt"]),
-			sg.FileBrowse('select file', file_types=(('safetensors file', '.safetensors'),),key="file_browse", enable_events=True,initial_folder=home_dir),
-		],
-		[
-				sg.Text("dim"), sg.InputText(key='dim',right_click_menu=grp_rclick_menu["dim"]),
-		],
-		[
-				sg.Text("dtype"), sg.Combo(default_value="fp16",values=choices,key="dtype"),
-		],
-		[sg.Text("information",key="info")],
-		[sg.Button('RUN'),sg.Button('EXIT')]
-	]
-	
-	window = sg.Window('Change Dim', layout,icon=green_icon)
-	
-	while True:
-		event, values = window.read()
-		if event == sg.WINDOW_CLOSED:
-			break
-		elif event=="EXIT":
-			break
-		elif event=="RUN":
-			if values["ckpt"]!="" and values["dim"]!="":
-				try:
-					dim=int(values["dim"])
-					if dim<=0:
-						dim=8
-				except:
-					dim=8
-				thread1 = threading.Thread(target=changedim,args=(values["ckpt"],"fp32",values["dtype"],dim,None,None,window))
-				thread1.start()
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif event=="file_browse":
-			window["input"].update(values["file_browse"])
-	
-	window.close()
+	for k in win.key_dict:
+		if k.startswith("RUN"):
+			win[k].Update(disabled=False)
+	win["info"+eee].update("fin")

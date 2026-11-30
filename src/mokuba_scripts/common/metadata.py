@@ -212,7 +212,7 @@ def read_meta(path):
 		"Tile upscale:":"tu",
 		"Tile upscaler:":"tum",
 		"controlnet_conditioning_scale:":"ccs",
-		"shift":"shift"
+		"shift:":"shift"
 	}
 	ss=["karras","beta","exponential","sgm_uniform","simple","uniform","normal"]
 	exif_data=exif_data2.replace(r"\x00","").removesuffix("'").removeprefix("b'").split(", ")

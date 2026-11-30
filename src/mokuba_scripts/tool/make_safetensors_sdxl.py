@@ -6,19 +6,20 @@ from safetensors.torch import (
 	load_file
 )
 import math
+import re
 
 from ..sd.mokusdxlpipe import mokusdxlpipe
 from ..common.diff2 import diff2sdxl
 from ..common.save_safe import save_safe
 from ..common.flush import flush
+from ..common.dl import dlc
 from ..common.icon import (
 	green_icon,
 	red_icon
 )
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import cache_dir
+
+eee="_make_safetensors_sdxl"
 
 def zip_ckpt(sd1,sd2):
 	keys=list(sd1)
@@ -37,15 +38,111 @@ def zip_ckpt(sd1,sd2):
 			
 	return keys
 
-def makesafe(base_path,loras,ws,out_path,vae,win=None):
+def makesafe(base_path,loras,ws,out_path,vae,token="",win=None):
 	if win!=None:
 		win.set_icon(pngbase64=red_icon)
-		win["RUN"].Update(disabled=True)
+		for k1 in win.key_dict:
+			if k1.startswith("RUN"):
+				win[k1].Update(disabled=True)
 		
 	if win!=None:
-		win["info"].update("make pipe")
+		win["info"+eee].update("make pipe")
 	else:
 		print("make pipe")
+		
+	safe_folder=out_path.removesuffix(os.path.basename(out_path))
+	base_path=str(base_path)
+	m=re.match(r"[0-9]+$",base_path)
+	if m!=None:
+		ver_id=base_path
+		base_path=safe_folder+base_path+".safetensors"
+		if token=="":
+			if win==None:
+				print("civitai token doesn't input.")
+			else:
+				win["info"+eee].update("civitai token doesn't input.")
+				win.set_icon(pngbase64=green_icon)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+			return
+		dlc(ver_id,base_path,token)
+	if not(os.path.exists(base_path)):
+		if win==None:
+			print(base_path+" does not exist.")
+		else:
+			win.set_icon(pngbase64=green_icon)
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
+			win["info"+eee].update(base_path+" does not exist.")
+		return
+		
+	vae=str(vae)
+	m=re.match(r"[0-9]+$",vae)
+	if m!=None:
+		ver_id=vae
+		vae=safe_folder+vae+".safetensors"
+		if token=="":
+			if win==None:
+				print("civitai token doesn't input.")
+			else:
+				win["info"+eee].update("civitai token doesn't input.")
+				win.set_icon(pngbase64=green_icon)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+			return
+		dlc(ver_id,vae,token)
+	if not(os.path.exists(vae)):
+		if win==None:
+			print(vae+" does not exist.")
+		else:
+			win.set_icon(pngbase64=green_icon)
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
+			win["info"+eee].update(vae+" does not exist.")
+		return
+		
+	if len(loras) != len(ws):
+		if win==None:
+			print("number of models must be equal to number of ratios.")
+		else:
+			win["info"+eee].update("number of models must be equal to number of ratios.")
+			win.set_icon(pngbase64=green_icon)
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
+		return
+	for i in range(len(loras)):
+		lora=str(loras[i])
+		m=re.match(r"[0-9]+$",lora)
+		if m!=None:
+			ver_id=lora
+			lora=safe_folder+lora+".safetensors"
+			loras[i]=lora
+			if token=="":
+				if win==None:
+					print("civitai token doesn't input.")
+				else:
+					win["info"+eee].update("civitai token doesn't input.")
+					win.set_icon(pngbase64=green_icon)
+					for k1 in win.key_dict:
+						if k1.startswith("RUN"):
+							win[k1].Update(disabled=False)
+				return
+			dlc(ver_id,lora,token)
+		if not(os.path.exists(lora)):
+			if win==None:
+				print(lora+" does not exist.")
+			else:
+				win.set_icon(pngbase64=green_icon)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update(lora+" does not exist.")
+			return
 	
 	try:
 		pipe=mokusdxlpipe()
@@ -56,15 +153,17 @@ def makesafe(base_path,loras,ws,out_path,vae,win=None):
 	except:
 		if win!=None:
 			win.set_icon(pngbase64=green_icon)
-			win["RUN"].Update(disabled=False)
-			win["info"].update("Unsupported sdxl checkpoint")
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
+			win["info"+eee].update("Unsupported sdxl checkpoint")
 		else:
 			print("Unsupported sdxl checkpoint")
 		return
 	flush()
 
 	if win!=None:
-		win["info"].update("merge lora")
+		win["info"+eee].update("merge lora")
 	else:
 		print("merge lora")
 
@@ -74,8 +173,10 @@ def makesafe(base_path,loras,ws,out_path,vae,win=None):
 		except:
 			if win!=None:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update(loras[i]+" isn't supported.")
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update(loras[i]+" isn't supported.")
 			else:
 				print(loras[i]+" isn't supported.")
 			return
@@ -86,7 +187,7 @@ def makesafe(base_path,loras,ws,out_path,vae,win=None):
 	os.mkdir(cache_dir+"/safe_temp/")
 
 	if win!=None:
-		win["info"].update("output ckpt file")
+		win["info"+eee].update("output ckpt file")
 	else:
 		print("output ckpt file")
 
@@ -102,115 +203,9 @@ def makesafe(base_path,loras,ws,out_path,vae,win=None):
 
 	if win!=None:
 		win.set_icon(pngbase64=green_icon)
-		win["RUN"].Update(disabled=False)
-		win["info"].update("fin")
+		for k1 in win.key_dict:
+			if k1.startswith("RUN"):
+				win[k1].Update(disabled=False)
+		win["info"+eee].update("fin")
 	else:
 		print("fin")
-
-def gui():
-	import FreeSimpleGUI as sg
-	import tkinter as tk
-	import threading
-	import pyperclip
-
-	keys=[
-		'ckpt','vae','lora1','lora2','lora3',"out",'w1','w2','w3'
-	]
-	grp_rclick_menu={}
-	for key in keys:
-		grp_rclick_menu[key]=[
-			"",
-			[
-				"-copy-::"+key,"-cut-::"+key,"-paste-::"+key
-			]
-		]
-	layout =[
-		[sg.Text("checkpoint file")],
-		[sg.InputText(key='ckpt',right_click_menu=grp_rclick_menu["ckpt"]),sg.FileBrowse('select ckpt', file_types=(('ckpt file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Text("vae file")],
-		[sg.InputText(key='vae',right_click_menu=grp_rclick_menu["vae"]),sg.FileBrowse('select vae', file_types=(('vae file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Text("lora1 file")],
-		[sg.InputText(key='lora1',right_click_menu=grp_rclick_menu["lora1"]),sg.FileBrowse('select lora', file_types=(('lora file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Text("weight"),sg.InputText("1.0",key='w1',right_click_menu=grp_rclick_menu["w1"])],
-		[sg.Text("lora2 file")],
-		[sg.InputText(key='lora2',right_click_menu=grp_rclick_menu["lora2"]),sg.FileBrowse('select lora', file_types=(('lora file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Text("weight"),sg.InputText("1.0",key='w2',right_click_menu=grp_rclick_menu["w2"])],
-		[sg.Text("lora3 file")],
-		[sg.InputText(key='lora3',right_click_menu=grp_rclick_menu["lora3"]),sg.FileBrowse('select lora', file_types=(('lora file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Text("weight"),sg.InputText("1.0",key='w3',right_click_menu=grp_rclick_menu["w3"])],
-		[sg.Text("out file")],
-		[sg.Input(key="out",right_click_menu=grp_rclick_menu["out"]),sg.FileSaveAs(file_types=(('ckpt file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Text("information",key="info")],
-		[sg.Button('RUN'),sg.Button('EXIT')]
-	]
-
-	window = sg.Window('Make Safetensors Sdxl', layout,icon=green_icon)
-
-	while True:
-		event, values = window.read()
-		if event in (sg.WIN_CLOSED, 'EXIT'):
-			break
-
-		elif event=="RUN":
-			base_safe=values["ckpt"]
-			loras=[]
-			weights=[]
-			out_safe=values["out"]
-			vae_safe=values["vae"]
-			if values["lora1"]!="":
-				loras.append(values["lora1"])
-				try:
-					weights.append(float(values["w1"]))
-					window["w1"].update(str(float(values["w1"])))
-				except:
-					weights.append(1.0)
-					window["w1"].update("1.0")
-					
-			if values["lora2"]!="":
-				loras.append(values["lora2"])
-				try:
-					weights.append(float(values["w2"]))
-					window["w2"].update(str(float(values["w2"])))
-				except:
-					weights.append(1.0)
-					window["w2"].update("1.0")
-					
-			if values["lora3"]!="":
-				loras.append(values["lora3"])
-				try:
-					weights.append(float(values["w3"]))
-					window["w3"].update(str(float(values["w3"])))
-				except:
-					weights.append(1.0)
-					window["w3"].update("1.0")
-
-			if base_safe!="" and out_safe!="":
-				thread1 = threading.Thread(target=makesafe,args=(base_safe,loras,weights,out_safe,vae_safe,window))
-				thread1.start()
-					
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-				
-	window.close()

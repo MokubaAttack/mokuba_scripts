@@ -9,20 +9,11 @@ from ..common.icon import (
 	green_icon,
 	red_icon
 )
-from .. import (
-	home_dir,
-	cache_dir
-)
+from . import str_to_dtype
+from .. import cache_dir
 
 CLAMP_QUANTILE=0.99
-
-def str_to_dtype(p):
-	if p == "bf16":
-		return torch.bfloat16
-	elif p == "fp16":
-		return torch.float16
-	else:
-		return torch.float
+eee="_merge_lora_anima"
 
 def mergelora(
 	loras=[],
@@ -40,14 +31,18 @@ def mergelora(
 ):
 	if win!=None:
 		win.set_icon(pngbase64=red_icon)
-		win['RUN'].Update(disabled=True)
+		for k1 in win.key_dict:
+			if k1.startswith("RUN"):
+				win[k1].Update(disabled=True)
 	if len(loras) != len(weights):
 		if win==None:
 			print("number of models must be equal to number of ratios.")
 		else:
-			win["info"].update("number of models must be equal to number of ratios.")
+			win["info"+eee].update("number of models must be equal to number of ratios.")
 			win.set_icon(pngbase64=green_icon)
-			win['RUN'].Update(disabled=False)
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
 		return
 
 	merge_dtype = str_to_dtype(precision)
@@ -69,9 +64,11 @@ def mergelora(
 				if win==None:
 					print("civitai token doesn't input.")
 				else:
-					win["info"].update("civitai token doesn't input.")
+					win["info"+eee].update("civitai token doesn't input.")
 					win.set_icon(pngbase64=green_icon)
-					win['RUN'].Update(disabled=False)
+					for k1 in win.key_dict:
+						if k1.startswith("RUN"):
+							win[k1].Update(disabled=False)
 				return
 			dlc(ver_id,lora,token)
 		sd=box.lora(lora)
@@ -79,9 +76,11 @@ def mergelora(
 			if win==None:
 				print(os.path.basename(lora)+" isn't supported.")
 			else:
-				win["info"].update(os.path.basename(lora)+" isn't supported.")
+				win["info"+eee].update(os.path.basename(lora)+" isn't supported.")
 				win.set_icon(pngbase64=green_icon)
-				win['RUN'].Update(disabled=False)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
 			return
 		sds.append(sd)
 		keys=keys+list(sd)
@@ -97,7 +96,7 @@ def mergelora(
 	for k in keys:
 		key_count=key_count+1
 		if win!=None:
-			win["info"].update("svd : "+str(key_count)+"/"+str(key_sum))
+			win["info"+eee].update("svd : "+str(key_count)+"/"+str(key_sum))
 		else:
 			print("\r"+str(key_count)+"/"+str(key_sum),end="")
 		if not(k.endswith(".lora_A.weight")):
@@ -113,9 +112,11 @@ def mergelora(
 				if win==None:
 					print(os.path.basename(loras[i])+" has nan.")
 				else:
-					win["info"].update(os.path.basename(loras[i])+" has nan.")
+					win["info"+eee].update(os.path.basename(loras[i])+" has nan.")
 					win.set_icon(pngbase64=green_icon)
-					win['RUN'].Update(disabled=False)
+					for k1 in win.key_dict:
+						if k1.startswith("RUN"):
+							win[k1].Update(disabled=False)
 				return
 
 			network_dim = wa.size()[0]
@@ -209,146 +210,8 @@ def mergelora(
 		print("")
 		print("fin")
 	else:
-		win["info"].update("fin")
+		win["info"+eee].update("fin")
 		win.set_icon(pngbase64=green_icon)
-		win['RUN'].Update(disabled=False)
-
-def gui():
-	import threading
-	import tkinter as tk
-	import pyperclip
-	import FreeSimpleGUI as sg
-	import json
-
-	from ..tool.civitai_dl import check
-
-	if check()==False:
-		return
-
-	grp_rclick_menu={}
-	keys=["ckpt1","ckpt2","ckpt3","ckpt4","w1","w2","w3","w4","id1","id2","id3","id4","out","d"]
-	for key in keys:
-		grp_rclick_menu[key]=[
-			"",
-			[
-				"-copy-::"+key,"-cut-::"+key,"-paste-::"+key
-			]
-		]		
-			
-	layout=[
-		[sg.Text("lora1"), sg.Input(key="ckpt1",right_click_menu=grp_rclick_menu["ckpt1"]),sg.FileBrowse( file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),sg.Button('clear', key='clear1')],
-		[sg.Text("weight"),sg.Input("0.7",key="w1",right_click_menu=grp_rclick_menu["w1"], size=(10, 1)),sg.Text("id"),sg.Input("",key="id1",right_click_menu=grp_rclick_menu["id1"], size=(20, 1))],
-		[sg.Text("lora2"), sg.Input(key="ckpt2",right_click_menu=grp_rclick_menu["ckpt2"]),sg.FileBrowse( file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),sg.Button('clear', key='clear2')],
-		[sg.Text("weight"),sg.Input("0.7",key="w2",right_click_menu=grp_rclick_menu["w2"], size=(10, 1)),sg.Text("id"),sg.Input("",key="id2",right_click_menu=grp_rclick_menu["id2"], size=(20, 1))],
-		[sg.Text("lora3"), sg.Input(key="ckpt3",right_click_menu=grp_rclick_menu["ckpt3"]),sg.FileBrowse( file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),sg.Button('clear', key='clear3')],
-		[sg.Text("weight"),sg.Input("0.7",key="w3",right_click_menu=grp_rclick_menu["w3"], size=(10, 1)),sg.Text("id"),sg.Input("",key="id3",right_click_menu=grp_rclick_menu["id3"], size=(20, 1))],
-		[sg.Text("lora4"), sg.Input(key="ckpt4",right_click_menu=grp_rclick_menu["ckpt4"]),sg.FileBrowse( file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),sg.Button('clear', key='clear4')],
-		[sg.Text("weight"),sg.Input("0.7",key="w4",right_click_menu=grp_rclick_menu["w4"], size=(10, 1)),sg.Text("id"),sg.Input("",key="id4",right_click_menu=grp_rclick_menu["id4"], size=(20, 1))],
-		[sg.Text("dim"), sg.Input("16",key="d",right_click_menu=grp_rclick_menu["d"])],
-		[sg.Text("output path"), sg.Input(key="out",right_click_menu=grp_rclick_menu["out"]),sg.FileSaveAs(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),sg.Button('clear', key='clear_out')],
-		[sg.Checkbox('del original files', key='dof')],
-		[sg.Text("information",key="info")],
-		[sg.Button('RUN', key='RUN'),sg.Button('EXIT', key='EXIT')]
-	]
-
-	window = sg.Window('Merge Lora Anima', layout,keep_on_top=True,icon=green_icon)
-
-	while True:
-		event, values = window.read()
-		if event == sg.WINDOW_CLOSED:
-			break
-		elif event=="EXIT":
-			break
-		elif event=="RUN":
-			c1=not(values["ckpt1"]=="" and values["ckpt2"]=="" and values["ckpt3"]=="" and values["ckpt4"]=="")
-			if c1:
-				names=[]
-				weights=[]
-				ids=[]
-				for i in range(4):
-					if values["ckpt"+str(i+1)]!="":
-						names.append(values["ckpt"+str(i+1)])
-						try:
-							weights.append(float(values["w"+str(i+1)]))
-						except:
-							weights.append(0.7)
-						window["w"+str(i+1)].update(str(weights[-1]))
-						try:
-							ids.append(int(values["id"+str(i+1)]))
-						except:
-							ids.append(5)
-						window["id"+str(i+1)].update(str(ids[-1]))
-				if values["out"]=="":
-					out_path=""
-					for line in names:
-						if out_path=="":
-							out_path=os.path.dirname(line)+"/"+os.path.basename(line).split(".")[0]
-						else:
-							out_path=out_path+"_"+os.path.basename(line).split(".")[0]
-					out_path=out_path+".safetensors"
-					window["out"].update(out_path)
-				else:
-					out_path=values["out"]
-					if not(out_path.endswith(".safetensors")):
-						out_path=out_path+".safetensors"
-						window["out"].update(out_path)
-				
-				try:
-					dim=int(values["d"])
-				except:
-					dim=16
-				window["d"].update(str(dim))
-
-				meta={}
-				meta["id"]=str(ids).replace("[","").replace("]","").replace(" ","")
-				meta["weight"]=str(weights).replace("[","").replace("]","").replace(" ","")
-
-				try:
-					with open(home_dir+"/token.json","r") as f:
-						d = json.load(f)
-					token=d["civitai_token"]
-				except:
-					token=""
-
-				ok = sg.popup_ok_cancel(out_path,title='output file',keep_on_top=True)
-				if ok=="OK":
-					thread1 = threading.Thread(target=mergelora,args=(names,weights,"float","bf16",dim,None,None,out_path,meta,values["dof"],window,token))
-					thread1.start()
-
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "clear" in event:
-			try:
-				if event=="clear_out":
-					key="out"
-				else:
-					key="ckpt"+event.replace("clear","")
-					key2="id"+event.replace("clear","")
-					window[key2].update("")
-				window[key].update("")
-			except:
-				pass
-
-	window.close()
+		for k1 in win.key_dict:
+			if k1.startswith("RUN"):
+				win[k1].Update(disabled=False)

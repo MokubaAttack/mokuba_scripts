@@ -72,6 +72,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#denoising_strength ( a parameter of hires.fix )
 	token = "",
 	#civitai token
+	#If you input this, you can replace paths of ckpt and lora with version id of civitai.
 	gpu_num = 1,
 	#number of using gpus
 	shift = 3.0,
@@ -163,6 +164,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#negative prompt for tile upscaler
 	token = "",
 	#civitai token
+	#If you input this, you can replace paths of ckpt, lora, vae and embed with version id of civitai.
 	gpu_num = 1,
 	#number of using gpus
   )
@@ -250,6 +252,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#negative prompt for tile upscaler
 	token = "",
 	#civitai token
+	#If you input this, you can replace paths of ckpt, lora, vae and embed with version id of civitai.
 	gpu_num = 1,
 	#number of using gpus
   )
@@ -272,6 +275,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#When you choose True, this program merges text_encoder and vae too.
 	v = 0,
 	#When v = 1, this program adopts vae of ckpts[0]. When v = 2, it adopts vae of ckpts[1]. When v = 0, it merge vae.
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of ckpt with version id of civitai.
   )
   ```
   ```
@@ -292,6 +298,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#Dropout probability ( dare mode only )
 	seed = 0,
 	#seed ( dare mode only )
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of ckpt with version id of civitai.
   )
   ```
 - ### make_safetensors
@@ -308,6 +317,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#output file path
 	ff,
 	#When you choose True, the output file contains text_encoder and vae too.
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of ckpt and lora with version id of civitai.
   )
   ```
   ```
@@ -322,6 +334,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#output file path
 	vae,
 	#vae file path
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of ckpt, lora and vae with version id of civitai.
   )
   ```
 - ### merge_lora
@@ -348,6 +363,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#metadata dictionary
 	dof=False,
 	#When you choose True, input lora files are deleted.
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of lora with version id of civitai.
   )
   ```
   ```
@@ -372,6 +390,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#metadata dictionary
 	dof=False,
 	#When you choose True, input lora files are deleted.
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of lora with version id of civitai.
   )
   ```
 - ### merge_lora2
@@ -394,6 +415,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#metadata dictionary
 	dof=False,
 	#When you choose True, input lora files are deleted.
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of lora with version id of civitai.
   )
   ```
   ```
@@ -414,6 +438,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#metadata dictionary
 	dof=False,
 	#When you choose True, input lora files are deleted.
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of lora with version id of civitai.
   )
   ```
 - ### subtract_ckpt
@@ -432,6 +459,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#When you choose True, text_encoder parts are output
 	out_path,
 	#output file path
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of ckpt with version id of civitai.
   )
   ```
   ```
@@ -448,12 +478,15 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#When you choose True, text_encoder_2 parts are output
 	out_path,
 	#output file path
+	token = "",
+	#civitai token
+	#If you input this, you can replace paths of ckpt with version id of civitai.
   )
   ```
 - ### change_dim
   It is a script that changes dim of lora by svd.
   ```
-  change_dim.changedim(
+  change_dim.change_func(
 	path="",
 	#lora file path
 	precision="float",
@@ -497,7 +530,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 - ### accuacy
   It is a script that change the accuacy of safetensors file.
   ```
-  accuacy.conv(
+  accuacy.change_func(
 	path,
 	#input path
 	t,
@@ -508,7 +541,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 - ### get_vae
   It is a script that get vae safetensors from ckpt safetensorts.
   ```
-  get_vae.get_vae(
+  get_vae.get_func(
 	path,
 	#input path
 	dtype,
@@ -530,9 +563,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 - ### mokugui
 If you run mokugui command, Gui is opened.  
 tool list
-- animagui
-- sdgui
-- sdxlgui
+- mokuani
+- mokusd
+- mokusdxl
 - accuacy
 - change_dim
 - civitai_dl

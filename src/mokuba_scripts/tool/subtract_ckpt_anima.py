@@ -15,25 +15,26 @@ from ..common.icon import (
 	green_icon,
 	red_icon
 )
-from .. import (
-	home_dir,
-	cache_dir
-)
 
 CLAMP_QUANTILE=0.99
+eee="_subtract_ckpt_anima"
 
 def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 	if win!=None:
 		win.set_icon(pngbase64=red_icon)
-		win["RUN"].Update(disabled=True)
+		for k1 in win.key_dict:
+			if k1.startswith("RUN"):
+				win[k1].Update(disabled=True)
 
 	if not(out_path.endswith(".safetensors")):
 		if win==None:
 			print("the output path is needed to be a safetensors file.")
 		else:
 			win.set_icon(pngbase64=green_icon)
-			win["RUN"].Update(disabled=False)
-			win["info"].update("the output path is needed to be a safetensors file.")
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
+			win["info"+eee].update("the output path is needed to be a safetensors file.")
 		return
 		
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
@@ -48,9 +49,11 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				if win==None:
 					print("civitai token doesn't input.")
 				else:
-					win["info"].update("civitai token doesn't input.")
+					win["info"+eee].update("civitai token doesn't input.")
 					win.set_icon(pngbase64=green_icon)
-					win['RUN'].Update(disabled=False)
+					for k1 in win.key_dict:
+						if k1.startswith("RUN"):
+							win[k1].Update(disabled=False)
 				return
 			dlc(ver_id,path,token)
 		if not(os.path.exists(path)):
@@ -58,12 +61,14 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print(path+" does not exist.")
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update(path+" does not exist.")
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update(path+" does not exist.")
 			return
 
 	if win!=None:
-		win["info"].update("loading "+os.path.basename(ckpts[0]))
+		win["info"+eee].update("loading "+os.path.basename(ckpts[0]))
 	else:
 		print("loading "+os.path.basename(ckpts[0]))
 	check_anima_base1()
@@ -75,8 +80,10 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("I couldn't load "+os.path.basename(ckpts[0])+".")
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("I couldn't load "+os.path.basename(ckpts[0])+".")
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("I couldn't load "+os.path.basename(ckpts[0])+".")
 			return
 	else:
 		try:
@@ -86,12 +93,14 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("I couldn't load "+ckpts[0].replace("\\","/").split("/")[-1]+".")
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("I couldn't load "+ckpts[0].replace("\\","/").split("/")[-1]+".")
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("I couldn't load "+ckpts[0].replace("\\","/").split("/")[-1]+".")
 			return
 			
 	if win!=None:
-		win["info"].update("loading "+os.path.basename(ckpts[1]))
+		win["info"+eee].update("loading "+os.path.basename(ckpts[1]))
 	else:
 		print("loading "+os.path.basename(ckpts[1]))
 
@@ -103,8 +112,10 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("I couldn't load "+os.path.basename(ckpts[1])+".")
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("I couldn't load "+os.path.basename(ckpts[1])+".")
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("I couldn't load "+os.path.basename(ckpts[1])+".")
 			return
 	else:
 		try:
@@ -114,16 +125,20 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("I couldn't load "+ckpts[1].replace("\\","/").split("/")[-1]+".")
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("I couldn't load "+ckpts[1].replace("\\","/").split("/")[-1]+".")
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("I couldn't load "+ckpts[1].replace("\\","/").split("/")[-1]+".")
 			return
 	if n1!=n2:
 		if win==None:
 			print("The ckpts are models of different types.")
 		else:
 			win.set_icon(pngbase64=green_icon)
-			win["RUN"].Update(disabled=False)
-			win["info"].update("The ckpts are models of different types.")
+			for k1 in win.key_dict:
+				if k1.startswith("RUN"):
+					win[k1].Update(disabled=False)
+			win["info"+eee].update("The ckpts are models of different types.")
 		return
 
 	keys0=list(sd10)
@@ -138,7 +153,7 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 	for k in keys0:
 		key_count=key_count+1
 		if win!=None:
-			win["info"].update("subtracting "+str(key_count)+"/"+str(dict_sum))
+			win["info"+eee].update("subtracting "+str(key_count)+"/"+str(dict_sum))
 		else:
 			print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
 
@@ -150,8 +165,10 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("Unsupported Anima checkpoint key: "+k)
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("Unsupported Anima checkpoint key: "+k)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
 			return
 
 		mat=t2-t1
@@ -212,7 +229,7 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 	for k in keys1:
 		key_count=key_count+1
 		if win!=None:
-			win["info"].update("subtracting "+str(key_count)+"/"+str(dict_sum))
+			win["info"+eee].update("subtracting "+str(key_count)+"/"+str(dict_sum))
 		else:
 			print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
 
@@ -224,8 +241,10 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("Unsupported Anima checkpoint key: "+k)
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("Unsupported Anima checkpoint key: "+k)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
 			return
 			
 		mat=t2-t1
@@ -288,7 +307,7 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 	for k in keys2:
 		key_count=key_count+1
 		if win!=None:
-			win["info"].update("subtracting "+str(key_count)+"/"+str(dict_sum))
+			win["info"+eee].update("subtracting "+str(key_count)+"/"+str(dict_sum))
 		else:
 			print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
 
@@ -300,8 +319,10 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 				print("Unsupported Anima checkpoint key: "+k)
 			else:
 				win.set_icon(pngbase64=green_icon)
-				win["RUN"].Update(disabled=False)
-				win["info"].update("Unsupported Anima checkpoint key: "+k)
+				for k1 in win.key_dict:
+					if k1.startswith("RUN"):
+						win[k1].Update(disabled=False)
+				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
 			return
 			
 		mat=t2-t1
@@ -367,118 +388,8 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,win=None,token=""):
 		print("fin")
 	else:
 		win.set_icon(pngbase64=green_icon)
-		win["RUN"].Update(disabled=False)
-		win["info"].update("fin")
-	
-def gui():
-	import tkinter as tk
-	import pyperclip
-	import threading
-	import FreeSimpleGUI as sg
-	import json
-
-	from ..tool.civitai_dl import check
-
-	if check()==False:
-		return
-
-	keys=["ckpt1","ckpt2","out","dim"]
-
-	grp_rclick_menu={}
-	for key in keys:
-		grp_rclick_menu[key]=[
-			"",
-			[
-				"-copy-::"+key,"-cut-::"+key,"-paste-::"+key
-			]
-		]
-
-	layout=[
-		[
-			sg.Text("model_org"), sg.Input(key="ckpt1",right_click_menu=grp_rclick_menu["ckpt1"]),
-			sg.FileBrowse('select ckpt file', file_types=(('ckpt file', '.safetensors'),),key="file_browse1", enable_events=True,initial_folder=home_dir),
-			sg.FolderBrowse("select ckpt folder",key="folder_browse1", enable_events=True,initial_folder=home_dir)
-		],
-		[
-			sg.Text("model_tuned"), sg.Input(key="ckpt2",right_click_menu=grp_rclick_menu["ckpt2"]),
-			sg.FileBrowse('select ckpt file', file_types=(('ckpt file', '.safetensors'),),key="file_browse2", enable_events=True,initial_folder=home_dir),
-			sg.FolderBrowse("select ckpt folder",key="folder_browse2", enable_events=True,initial_folder=home_dir)
-		],
-		[sg.Text("dim"), sg.Input(key="dim",right_click_menu=grp_rclick_menu["dim"])],
-		[sg.Text("output path"), sg.Input(key="out",right_click_menu=grp_rclick_menu["out"]),sg.FileSaveAs(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir)],
-		[sg.Checkbox('transformer', default=True, key='unet'),sg.Checkbox('text_conditioner', default=True, key='text2'),sg.Checkbox('text_encoder', default=True, key='text1')],
-		[sg.Text("information",key="info")],
-		[sg.Button('RUN', key='RUN'),sg.Button('EXIT', key='EXIT')]
-	]
-
-	window = sg.Window('Subtract Ckpt Anima', layout,icon=green_icon)
-
-	while True:
-		event, values = window.read()
-		if event == sg.WINDOW_CLOSED:
-			break
-		elif event=="EXIT":
-			break
-		elif event=="RUN":
-			if values["out"]!="" and values["ckpt1"]!="" and values["ckpt2"]!="":
-				if values["dim"]=="":
-					dim=8
-				else:
-					try:
-						dim=abs(int(values["dim"]))
-					except:
-						dim=8
-				window["dim"].update(str(dim))
-				out_path=values["out"]
-				paths=[
-					values["ckpt1"],values["ckpt2"]
-				]
-
-				trans_out=values["unet"]
-				teen_out=values["text1"]
-				teco_out=values["text2"]
-
-				try:
-					with open(home_dir+"/token.json","r") as f:
-						d = json.load(f)
-					token=d["civitai_token"]
-				except:
-					token=""
-				
-				thread1 = threading.Thread(target=subtractckpt,args=(paths,dim,trans_out,teco_out,teen_out,out_path,window,token))
-				thread1.start()
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif event=="file_browse1":
-			window["ckpt1"].update(values["file_browse1"])
-		elif event=="folder_browse1":
-			window["ckpt1"].update(values["folder_browse1"])
-		elif event=="file_browse2":
-			window["ckpt2"].update(values["file_browse2"])
-		elif event=="folder_browse2":
-			window["ckpt2"].update(values["folder_browse2"])
-		
-	window.close()
+		for k1 in win.key_dict:
+			if k1.startswith("RUN"):
+				win[k1].Update(disabled=False)
+		win["info"+eee].update("fin")
 	

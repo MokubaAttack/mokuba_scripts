@@ -1,4 +1,3 @@
-import torch
 import FreeSimpleGUI as sg
 import pyperclip
 import tkinter as tk
@@ -11,7 +10,6 @@ from accelerate.commands.launch import (
 )
 import time
 
-from ..tool.civitai_dl import check
 from ..common.yaml import mk_yaml
 from ..common.icon import (
 	green_icon,
@@ -21,6 +19,8 @@ from .. import (
 	home_dir,
 	cache_dir
 )
+
+eee="_mokuani"
 
 class animagui:
 	default_values={
@@ -52,9 +52,14 @@ class animagui:
 	def mokuani2(
 		self,values,win,
 	):
-		win.set_icon(pngbase64=red_icon)
-		win["RUN"].Update(disabled=True)
 		start=time.time()
+		keys=list(values)
+		for key in keys:
+			values[key.removesuffix(eee)]=values.pop(key)
+		win.set_icon(pngbase64=red_icon)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=True)
 		loras=[]
 		lora_weights=[]
 		for i in range(4):
@@ -64,23 +69,23 @@ class animagui:
 					lora_weights.append(float(values["w"+str(i+1)]))
 				except:
 					lora_weights.append(1.0)
-				win["lora"+str(i+1)].update(str(loras[-1]))
+				win["lora"+str(i+1)+eee].update(str(loras[-1]))
 				values["lora"+str(i+1)]=str(loras[-1])
-				win["w"+str(i+1)].update(str(lora_weights[-1]))
+				win["w"+str(i+1)+eee].update(str(lora_weights[-1]))
 				values["w"+str(i+1)]=str(lora_weights[-1])
 		
 		try:
 			n=int(values["n"])
 		except:
 			n=10
-		win["n"].update(str(n))
+		win["n"+eee].update(str(n))
 		values["n"]=str(n)
 
 		try:
 			gs=float(values["cf"])
 		except:
 			gs=4
-		win["cf"].update(str(gs))
+		win["cf"+eee].update(str(gs))
 		values["cf"]=str(gs)
 
 		try:
@@ -88,7 +93,7 @@ class animagui:
 		except:
 			step=32
 		values["st"]=str(step)
-		win["st"].update(str(step))
+		win["st"+eee].update(str(step))
 
 		try:
 			x=int(values["x"])
@@ -99,9 +104,9 @@ class animagui:
 		except:
 			y=1024
 		values["x"]=str(x)
-		win["x"].update(str(x))
+		win["x"+eee].update(str(x))
 		values["y"]=str(y)
-		win["y"].update(str(y))
+		win["y"+eee].update(str(y))
 		
 		if "," in values["se"]:
 			seed=values["se"].split(",")
@@ -114,11 +119,11 @@ class animagui:
 			step2=16
 			up=1.5
 			values["ds"]=""
-			win["ds"].update("")
+			win["ds"+eee].update("")
 			values["hu"]=""
-			win["hu"].update("")
+			win["hu"+eee].update("")
 			values["hs"]=""
-			win["hs"].update("")
+			win["hs"+eee].update("")
 		else:
 			mode=1
 			try:
@@ -126,19 +131,19 @@ class animagui:
 			except:
 				ss=0.4
 			values["ds"]=str(ss)
-			win["ds"].update(str(ss))
+			win["ds"+eee].update(str(ss))
 			try:
 				up=float(values["hu"])
 			except:
 				up=1.5
 			values["hu"]=str(up)
-			win["hu"].update(str(up))
+			win["hu"+eee].update(str(up))
 			try:
 				step2=int(values["hs"])
 			except:
 				step2=16
 			values["hs"]=str(step2)
-			win["hs"].update(str(step2))
+			win["hs"+eee].update(str(step2))
 
 		try:
 			with open(home_dir+"/token.json","r") as f:
@@ -151,14 +156,14 @@ class animagui:
 			shift=float(values["shift"])
 		except:
 			shift=3.0
-		win["shift"].update(str(shift))
+		win["shift"+eee].update(str(shift))
 		values["shift"]=str(shift)
 		
 		try:
 			clip_skip=int(values["clip_skip"])
 		except:
 			clip_skip=1
-		win["clip_skip"].update(str(clip_skip))
+		win["clip_skip"+eee].update(str(clip_skip))
 		values["clip_skip"]=str(clip_skip)
 		
 		params={
@@ -214,7 +219,9 @@ class animagui:
 		process_sec=round(end-start)-60*process_min
 		print(str(process_min)+"min"+str(process_sec)+"sec")
 		win.set_icon(pngbase64=green_icon)
-		win["RUN"].Update(disabled=False)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=False)
 
 	def setvalues(self):
 		iv=self.default_values
@@ -239,9 +246,9 @@ class animagui:
 		iv=self.default_values
 		for k in iv:
 			if k in sd:
-				win[k].update(sd[k])
+				win[k+eee].update(sd[k])
 			else:
-				win[k].update(iv[k])
+				win[k+eee].update(iv[k])
 	
 	def savevalues(self,vs,path=None):
 		iv=self.default_values
@@ -254,9 +261,7 @@ class animagui:
 		json.dump(iv,f,indent=2)
 		f.close()
 
-	def gui(self):
-		if check()==False:
-			return
+	def layout(self):
 		iv,d=self.setvalues()
 		
 		keys=[
@@ -269,164 +274,184 @@ class animagui:
 	
 		grp_rclick_menu={}
 		for key in keys:
-			grp_rclick_menu[key]=[
+			grp_rclick_menu[key+eee]=[
 				"",
 				[
-					"-copy-::"+key,"-cut-::"+key,"-paste-::"+key
+					"-copy-::"+key+eee,"-cut-::"+key+eee,"-paste-::"+key+eee
 				]
 			] 
 	
 		col1=[
 			[sg.Text("prompt")],
-			[sg.Multiline(iv["pr"],size=(50, 5),key="pr",right_click_menu=grp_rclick_menu["pr"])]
+			[sg.Multiline(iv["pr"],size=(50, 5),key="pr"+eee,right_click_menu=grp_rclick_menu["pr"+eee])]
 		]
 		col2=[
 			[sg.Text("negative prompt")],
-			[sg.Multiline(iv["ne"],size=(50, 5),key="ne",right_click_menu=grp_rclick_menu["ne"])]
+			[sg.Multiline(iv["ne"],size=(50, 5),key="ne"+eee,right_click_menu=grp_rclick_menu["ne"+eee])]
 		]
 		col3=[
-			[sg.Text("Pic number"), sg.Input(iv["n"],key="n",right_click_menu=grp_rclick_menu["n"], size=(10, 1))],
-			[sg.Text("Steps"), sg.Input(iv["st"],key="st",right_click_menu=grp_rclick_menu["st"], size=(10, 1))],
-			[sg.Text("Sampler"), sg.Combo(default_value=iv["sa"],values=sa_list,key="sa")],
-			[sg.Text("Schedule type"), sg.Combo(default_value=iv["sc"],values=sc_list,key="sc")],
-			[sg.Text("CFG scale"), sg.Input(iv["cf"],key="cf",right_click_menu=grp_rclick_menu["cf"], size=(10, 1))],
-			[sg.Text("Seed"), sg.Input(iv["se"],key="se",right_click_menu=grp_rclick_menu["se"], size=(20, 1))],
-			[sg.Text("shift"), sg.Input(iv["shift"],key="shift",right_click_menu=grp_rclick_menu["shift"], size=(10, 1))]
+			[sg.Text("Pic number"), sg.Input(iv["n"],key="n"+eee,right_click_menu=grp_rclick_menu["n"+eee], size=(10, 1))],
+			[sg.Text("Steps"), sg.Input(iv["st"],key="st"+eee,right_click_menu=grp_rclick_menu["st"+eee], size=(10, 1))],
+			[sg.Text("Sampler"), sg.Combo(default_value=iv["sa"],values=sa_list,key="sa"+eee)],
+			[sg.Text("Schedule type"), sg.Combo(default_value=iv["sc"],values=sc_list,key="sc"+eee)],
+			[sg.Text("CFG scale"), sg.Input(iv["cf"],key="cf"+eee,right_click_menu=grp_rclick_menu["cf"+eee], size=(10, 1))],
+			[sg.Text("Seed"), sg.Input(iv["se"],key="se"+eee,right_click_menu=grp_rclick_menu["se"+eee], size=(20, 1))],
+			[sg.Text("shift"), sg.Input(iv["shift"],key="shift"+eee,right_click_menu=grp_rclick_menu["shift"+eee], size=(10, 1))]
 		]
 		col4=[
-			[sg.Text("clip_skip"), sg.Input(iv["clip_skip"],key="clip_skip",right_click_menu=grp_rclick_menu["clip_skip"], size=(10, 1))],
-			[sg.Text("width"), sg.Input(iv["x"],key="x",right_click_menu=grp_rclick_menu["x"], size=(10, 1))],
-			[sg.Text("height"), sg.Input(iv["y"],key="y",right_click_menu=grp_rclick_menu["y"], size=(10, 1))],
-			[sg.Text("Denoising strength"), sg.Input(iv["ds"],key="ds",right_click_menu=grp_rclick_menu["ds"], size=(10, 1))],
-			[sg.Text("Hires upscale"), sg.Input(iv["hu"],key="hu",right_click_menu=grp_rclick_menu["hu"], size=(10, 1))],
-			[sg.Text("Hires steps"), sg.Input(iv["hs"],key="hs",right_click_menu=grp_rclick_menu["hs"], size=(10, 1))],
-			[sg.Text("Hires upscaler"), sg.Combo(default_value=iv["hum"],key="hum",values=hum_list,enable_events=True)],
+			[sg.Text("clip_skip"), sg.Input(iv["clip_skip"],key="clip_skip"+eee,right_click_menu=grp_rclick_menu["clip_skip"+eee], size=(10, 1))],
+			[sg.Text("width"), sg.Input(iv["x"],key="x"+eee,right_click_menu=grp_rclick_menu["x"+eee], size=(10, 1))],
+			[sg.Text("height"), sg.Input(iv["y"],key="y"+eee,right_click_menu=grp_rclick_menu["y"+eee], size=(10, 1))],
+			[sg.Text("Denoising strength"), sg.Input(iv["ds"],key="ds"+eee,right_click_menu=grp_rclick_menu["ds"+eee], size=(10, 1))],
+			[sg.Text("Hires upscale"), sg.Input(iv["hu"],key="hu"+eee,right_click_menu=grp_rclick_menu["hu"+eee], size=(10, 1))],
+			[sg.Text("Hires steps"), sg.Input(iv["hs"],key="hs"+eee,right_click_menu=grp_rclick_menu["hs"+eee], size=(10, 1))],
+			[sg.Text("Hires upscaler"), sg.Combo(default_value=iv["hum"],key="hum"+eee,values=hum_list,enable_events=True)],
 		]
 	
 		layout=[
 			[
 				sg.Text("ckpt"),
-				sg.Input(iv["input"],key="input",right_click_menu=grp_rclick_menu["input"]),
-				sg.FileBrowse("File Browse",file_types=(('ckpt file', '.safetensors'),),key="file_browse", enable_events=True,initial_folder=home_dir),
-				sg.FolderBrowse("Folder Browse",key="folder_browse", enable_events=True,initial_folder=home_dir)
+				sg.Input(iv["input"],key="input"+eee,right_click_menu=grp_rclick_menu["input"+eee]),
+				sg.FileBrowse("File Browse",file_types=(('ckpt file', '.safetensors'),),initial_folder=home_dir),
+				sg.FolderBrowse("Folder Browse",initial_folder=home_dir,target="input"+eee)
 			],
 			[
 				sg.Text("lora1"),
-				sg.Input(iv["lora1"],key="lora1",right_click_menu=grp_rclick_menu["lora1"]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
+				sg.Input(iv["lora1"],key="lora1"+eee,right_click_menu=grp_rclick_menu["lora1"+eee]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
 				sg.Text("weight"),
-				sg.Input(iv["w1"],key="w1",right_click_menu=grp_rclick_menu["w1"], size=(10, 1))
+				sg.Input(iv["w1"],key="w1"+eee,right_click_menu=grp_rclick_menu["w1"+eee], size=(10, 1))
 			],
 			[
 				sg.Text("lora2"),
-				sg.Input(iv["lora2"],key="lora2",right_click_menu=grp_rclick_menu["lora2"]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
+				sg.Input(iv["lora2"],key="lora2"+eee,right_click_menu=grp_rclick_menu["lora2"+eee]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
 				sg.Text("weight"),
-				sg.Input(iv["w2"],key="w2",right_click_menu=grp_rclick_menu["w2"], size=(10, 1))
+				sg.Input(iv["w2"],key="w2"+eee,right_click_menu=grp_rclick_menu["w2"+eee], size=(10, 1))
 			],
 			[
 				sg.Text("lora3"),
-				sg.Input(iv["lora3"],key="lora3",right_click_menu=grp_rclick_menu["lora3"]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
+				sg.Input(iv["lora3"],key="lora3"+eee,right_click_menu=grp_rclick_menu["lora3"+eee]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
 				sg.Text("weight"),
-				sg.Input(iv["w3"],key="w3",right_click_menu=grp_rclick_menu["w3"], size=(10, 1))
+				sg.Input(iv["w3"],key="w3"+eee,right_click_menu=grp_rclick_menu["w3"+eee], size=(10, 1))
 			],
 			[
 				sg.Text("lora4"),
-				sg.Input(iv["lora4"],key="lora4",right_click_menu=grp_rclick_menu["lora4"]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
+				sg.Input(iv["lora4"],key="lora4"+eee,right_click_menu=grp_rclick_menu["lora4"+eee]),sg.FileBrowse(file_types=(('lora file', '.safetensors'),),initial_folder=home_dir),
 				sg.Text("weight"),
-				sg.Input(iv["w4"],key="w4",right_click_menu=grp_rclick_menu["w4"], size=(10, 1))
+				sg.Input(iv["w4"],key="w4"+eee,right_click_menu=grp_rclick_menu["w4"+eee], size=(10, 1))
 			],
 			[sg.Column(col1),sg.Column(col2)],
 			[sg.Column(col3),sg.Column(col4)],
 			[
-				sg.Text("dtype"), sg.Combo(default_value=iv["dtype"],values=["f32","f16","bf16"],key="dtype"),
-				sg.Text("gpu number"), sg.Input("1",key="gpu_number",right_click_menu=grp_rclick_menu["gpu_number"], size=(10, 1))
+				sg.Text("dtype"), sg.Combo(default_value=iv["dtype"],values=["f32","f16","bf16"],key="dtype"+eee),
+				sg.Text("gpu number"), sg.Input("1",key="gpu_number"+eee,right_click_menu=grp_rclick_menu["gpu_number"+eee], size=(10, 1))
 			],
 			[
 				sg.Text("output folder"),
-				sg.Input(iv["out"],key="out",right_click_menu=grp_rclick_menu["out"]),sg.FolderBrowse(initial_folder=home_dir)
+				sg.Input(iv["out"],key="out"+eee,right_click_menu=grp_rclick_menu["out"+eee]),sg.FolderBrowse(initial_folder=home_dir)
 			],
-			[sg.Button("Save Params",key="save"),sg.Button("Load Params",key="load",disabled=d),sg.Button("Save Params to",key="save2"),sg.Button("Load Params from",key="load2")],
-			[sg.Button('RUN', key='RUN'),sg.Button('EXIT', key='EXIT'),sg.Button('STOP', key='STOP')]
+			[sg.Button("Save Params",key="save"+eee),sg.Button("Load Params",key="load"+eee,disabled=d),sg.Button("Save Params to",key="save2"+eee),sg.Button("Load Params from",key="load2"+eee)],
+			[sg.Button('RUN', key='RUN'+eee),sg.Button('EXIT', key='EXIT'+eee),sg.Button('STOP', key='STOP'+eee),sg.Button('MENU', key='MENU'+eee)]
 		]
 	
-		window = sg.Window('anima gui', layout,icon=green_icon)
+		return sg.Frame("mokuani",layout,key="mokuani")
 	
-		while True:
-			event, values = window.read()
-			if event == sg.WINDOW_CLOSED or event=="EXIT":
-				break
-			elif event=="RUN":
-				if values["input"]!="" and values["out"]!="":
-					thread1 = threading.Thread(target=self.mokuani2,args=(values,window))
-					thread1.start()
-			elif "-copy-" in event:
-				try:
-					key=event.replace("-copy-::","")
-					selected = window[key].widget.selection_get()
-					pyperclip.copy(selected)
-				except:
-					pass
-			elif "-cut-" in event:
-				try:
-					key=event.replace("-cut-::","")
-					selected = window[key].widget.selection_get()
-					pyperclip.copy(selected)
-					window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-				except:
-					pass
-			elif "-paste-" in event:
-				try:
-					key=event.replace("-paste-::","")
-					selected = pyperclip.paste()
-					insert_pos = window[key].widget.index("insert")
-					window[key].Widget.insert(insert_pos, selected)
-					window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-				except:
-					pass
-			elif "hum" in event:
-				if values["hum"]=="select file":
-					value = sg.popup_get_file('upscaler file',file_types=(('upscaler File', '.pth'),),initial_folder=home_dir)
-					if value!=None:
-						window["hum"].update(value)
-					else:
-						window["hum"].update("NEAREST")
-			elif event=="save":
-				try:
-					self.savevalues(values)
-					window["load"].update(disabled=False)
-				except:
-					pass
-			elif event=="load":
-				try:
-					self.loadvalues(window)
-				except:
-					pass
-			elif event=="save2":
-				try:
-					value = sg.popup_get_file('save file',file_types=(('json File', '.json'),),save_as=True,initial_folder=home_dir)
-					if value!=None:
-						self.savevalues(values,value)
-				except:
-					pass
-			elif event=="load2":
-				try:
-					value = sg.popup_get_file('load file',file_types=(('json File', '.json'),),initial_folder=home_dir)
-					if value!=None:
-						self.loadvalues(window,value)
-				except:
-					pass
-			elif event=="folder_browse":
-				window["input"].update(values["folder_browse"])
-			elif event=="file_browse":
-				window["input"].update(values["file_browse"])
-			elif event=="STOP":
-				f=open(cache_dir+"/stop_thread","w")
-				f.close()
-	
-		window.close()
+	def loop_func(self,event,values,window):
+		if event == sg.WINDOW_CLOSED or event=="EXIT"+eee:
+			return self,True
+		elif event=="RUN"+eee:
+			if values["input"+eee]!="" and values["out"+eee]!="":
+				self.thread1 = threading.Thread(target=self.mokuani2,args=(values,window))
+				self.thread1.start()
+		elif "-copy-" in event:
+			try:
+				key=event.replace("-copy-::","")
+				selected = window[key].widget.selection_get()
+				pyperclip.copy(selected)
+			except:
+				pass
+		elif "-cut-" in event:
+			try:
+				key=event.replace("-cut-::","")
+				selected = window[key].widget.selection_get()
+				pyperclip.copy(selected)
+				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+			except:
+				pass
+		elif "-paste-" in event:
+			try:
+				key=event.replace("-paste-::","")
+				selected = pyperclip.paste()
+				insert_pos = window[key].widget.index("insert")
+				window[key].Widget.insert(insert_pos, selected)
+				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+			except:
+				pass
+		elif event=="hum"+eee:
+			if values["hum"+eee]=="select file":
+				value = sg.popup_get_file(
+					'upscaler file',
+					file_types=(('upscaler File', '.pth'),),
+					initial_folder=home_dir,
+					keep_on_top=True
+				)
+				if value!=None:
+					window["hum"+eee].update(value)
+				else:
+					window["hum"+eee].update("NEAREST")
+		elif event=="save"+eee:
+			try:
+				keys=list(values)
+				for key in keys:
+					values[key.removesuffix(eee)]=values.pop(key)
+				self.savevalues(values)
+				window["load"+eee].update(disabled=False)
+			except:
+				pass
+		elif event=="load"+eee:
+			try:
+				self.loadvalues(window)
+			except:
+				pass
+		elif event=="save2"+eee:
+			try:
+				value = sg.popup_get_file(
+					'save file',
+					file_types=(('json File', '.json'),),
+					save_as=True,
+					initial_folder=home_dir,
+					keep_on_top=True
+				)
+				if value!=None:
+					keys=list(values)
+					for key in keys:
+						values[key.removesuffix(eee)]=values.pop(key)
+					self.savevalues(values,value)
+			except:
+				pass
+		elif event=="load2"+eee:
+			try:
+				value = sg.popup_get_file(
+					'load file',
+					file_types=(('json File', '.json'),),
+					initial_folder=home_dir,
+					keep_on_top=True
+				)
+				if value!=None:
+					self.loadvalues(window,value)
+			except:
+				pass
+		elif event=="STOP"+eee:
+			f=open(cache_dir+"/stop_thread","w")
+			f.close()
+		elif event=='MENU'+eee:
+			return self,"menu"
+		return self,False
+
+	def fin_func(self):
 		try:
-			if thread1.is_alive():
+			if self.thread1.is_alive():
 				f=open(cache_dir+"/stop_thread","w")
 				f.close()
-				thread1.join()
+				self.thread1.join()
 		except:
 			pass
