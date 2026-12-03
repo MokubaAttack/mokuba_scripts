@@ -70,7 +70,7 @@ def mk_yaml(n=0):
 	elif n==1:
 		sd["use_cpu"] = False
 		sd["num_processes"] = 1
-		sd["distributed_type"] = "NO"
+		sd["distributed_type"] = t2
 	else:
 		sd["distributed_type"] = t2
 		sd["use_cpu"] = False

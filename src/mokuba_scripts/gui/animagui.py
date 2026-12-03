@@ -441,8 +441,12 @@ class animagui:
 			except:
 				pass
 		elif event=="STOP"+eee:
-			f=open(cache_dir+"/stop_thread","w")
-			f.close()
+			try:
+				if self.thread1.is_alive():
+					f=open(cache_dir+"/stop_thread","w")
+					f.close()
+			except:
+				pass
 		elif event=='MENU'+eee:
 			return self,"menu"
 		return self,False
