@@ -10,10 +10,7 @@ from accelerate.utils import (
 	is_xpu_available,
 )
 
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import cache_dir
 
 def mk_yaml(n=0):
 	sd={
@@ -60,6 +57,7 @@ def mk_yaml(n=0):
 		t2="MULTI_NEURON"
 	else:
 		n2 = 0
+		t2 = "NO"
 
 	if n>n2:
 		n=n2
@@ -75,6 +73,30 @@ def mk_yaml(n=0):
 		sd["distributed_type"] = t2
 		sd["use_cpu"] = False
 		sd["num_processes"] = 2
+
+	f=open(cache_dir+"/process_params.yaml","w")
+	json.dump(sd,f,indent=2)
+	f.close()
+	return cache_dir+"/process_params.yaml"
+	
+def mk_yaml2():
+	sd={
+		"compute_environment": "LOCAL_MACHINE",
+		"debug": False,
+		"distributed_type": "NO",
+		"downcast_bf16": False,
+		"enable_cpu_affinity": False,
+		"machine_rank": 0,
+		"main_training_function": "main",
+		"mixed_precision": "no",
+		"num_machines": 1,
+		"num_processes": 1,
+		"rdzv_backend": "static",
+		"same_network": False,
+		"tpu_use_cluster": False,
+		"tpu_use_sudo": False,
+		"use_cpu": False
+	}
 
 	f=open(cache_dir+"/process_params.yaml","w")
 	json.dump(sd,f,indent=2)

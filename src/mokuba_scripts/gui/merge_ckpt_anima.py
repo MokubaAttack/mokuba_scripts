@@ -1,6 +1,4 @@
 import FreeSimpleGUI as sg
-import tkinter as tk
-import pyperclip
 import threading
 import json
 
@@ -110,8 +108,6 @@ class merge_ckpt_anima:
 	def loop_func(self,event,values,window):
 		if event == sg.WINDOW_CLOSED or event=="EXIT"+eee:
 			return self,True
-		elif event=='MENU'+eee:
-			return self,"menu"
 		elif event=="RUN"+eee:
 			if values["out"+eee]!="" and values["ckpt1"+eee]!="" and values["ckpt2"+eee]!="":
 				ckpts=[values["ckpt1"+eee],values["ckpt2"+eee]]
@@ -161,31 +157,6 @@ class merge_ckpt_anima:
 
 				self.thread1 = threading.Thread(target=mergeckpt,args=(ckpts,weights,out_path,mode,ff,vae,window,token))
 				self.thread1.start()
-
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
 		elif event=="block"+eee:
 			self.change_layout(window,values)
 		elif event=="v1"+eee:

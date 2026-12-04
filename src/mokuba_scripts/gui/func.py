@@ -39,6 +39,8 @@ def change_window(window,show,ini=False):
 			window[tool].unhide_row()
 		else:
 			window[tool].hide_row()
+	window["fix_mokugui"].hide_row()
+	window["fix_mokugui"].unhide_row()
 	if ini:
 		window.move(x=0,y=0)
 

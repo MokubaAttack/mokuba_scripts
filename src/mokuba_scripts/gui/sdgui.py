@@ -1,6 +1,4 @@
 import FreeSimpleGUI as sg
-import pyperclip
-import tkinter as tk
 import json
 import os
 import threading
@@ -10,7 +8,10 @@ from accelerate.commands.launch import (
 )
 import time
 
-from ..common.yaml import mk_yaml
+from ..common.yaml import (
+	mk_yaml,
+	mk_yaml2
+)
 from ..common.icon import (
 	green_icon,
 	red_icon
@@ -282,8 +283,21 @@ class sdgui:
 		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
 		try:
 			launch_command(args)
+			err=False
 		except Exception as e:
-			print(e)
+			err=e
+			
+		if gpu_num==1 and err:
+			path2=mk_yaml2()
+			parser = launch_command_parser()
+			args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
+			try:
+				launch_command(args)
+				err=False
+			except Exception as e:
+				err=e
+		if err:
+			print(err)
 
 		if os.path.exists(cache_dir+"/params.json"):
 			os.remove(cache_dir+"/params.json")
@@ -474,37 +488,13 @@ class sdgui:
 			if values["input"+eee]!="" and values["out"+eee]!="":
 				self.thread1 = threading.Thread(target=self.mokusd2,args=(values,window))
 				self.thread1.start()
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
 		elif event=="hum"+eee:
 			if values["hum"+eee]=="select file":
 				value = sg.popup_get_file(
 					'upscaler file',
 					file_types=(('upscaler File', '.pth'),),
 					initial_folder=home_dir,
-					keep_on_top=True
+					keep_on_top=window.KeepOnTop
 				)
 				if value!=None:
 					window["hum"+eee].update(value)
@@ -531,7 +521,7 @@ class sdgui:
 					file_types=(('json File', '.json'),),
 					save_as=True,
 					initial_folder=home_dir,
-					keep_on_top=True
+					keep_on_top=window.KeepOnTop
 				)
 				if value!=None:
 					keys=list(values)
@@ -546,7 +536,7 @@ class sdgui:
 					'load file',
 					file_types=(('json File', '.json'),),
 					initial_folder=home_dir,
-					keep_on_top=True
+					keep_on_top=window.KeepOnTop
 				)
 				if value!=None:
 					self.loadvalues(window,value)
@@ -559,8 +549,6 @@ class sdgui:
 					f.close()
 			except:
 				pass
-		elif event=='MENU'+eee:
-			return self,"menu"
 		return self,False
 			
 	def fin_func(self):

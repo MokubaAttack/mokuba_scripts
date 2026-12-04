@@ -1,6 +1,4 @@
 import threading
-import tkinter as tk
-import pyperclip
 import FreeSimpleGUI as sg
 
 from ..tool.imgup import (
@@ -44,37 +42,11 @@ class imgup:
 				self.thread1.start()
 		elif event=="up"+eee:
 			if values["up"+eee]=="select file":
-				path = sg.popup_get_file('upscaler file',title="select upscaler file",file_types=(('upscaler file', '.pth'),),initial_folder=home_dir,keep_on_top=True)
+				path = sg.popup_get_file('upscaler file',title="select upscaler file",file_types=(('upscaler file', '.pth'),),initial_folder=home_dir,keep_on_top=window.KeepOnTop)
 				if path!=None:
 					window["up"+eee].update(path)
 				else:
 					window["up"+eee].update("NEAREST")
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif event=='MENU'+eee:
-			return self,"menu"
 		return self,False
 					
 	def fin_func(self):

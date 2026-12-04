@@ -6,11 +6,11 @@ from accelerate.commands.launch import (
 	launch_command
 )
 
-from ..common.yaml import mk_yaml
-from .. import (
-	home_dir,
-	cache_dir
+from ..common.yaml import (
+	mk_yaml,
+	mk_yaml2
 )
+from .. import cache_dir
 
 path=__file__.replace("\\","/")
 
@@ -75,7 +75,23 @@ def mokuani2(
 	path2=mk_yaml(gpu_num)
 	parser = launch_command_parser()
 	args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-	launch_command(args)
+	try:
+		launch_command(args)
+		err=False
+	except Exception as e:
+		err=e
+		
+	if gpu_num==1 and err:
+		path2=mk_yaml2()
+		parser = launch_command_parser()
+		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
+		try:
+			launch_command(args)
+			err=False
+		except Exception as e:
+			err=e
+	if err:
+		raise RuntimeError(err)
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -164,7 +180,23 @@ def mokusdxl2(
 	path1=path.replace("notebook/run.py","run/sdxl_run.py")
 	parser = launch_command_parser()
 	args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-	launch_command(args)
+	try:
+		launch_command(args)
+		err=False
+	except Exception as e:
+		err=e
+		
+	if gpu_num==1 and err:
+		path2=mk_yaml2()
+		parser = launch_command_parser()
+		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
+		try:
+			launch_command(args)
+			err=False
+		except Exception as e:
+			err=e
+	if err:
+		raise RuntimeError(err)
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -253,7 +285,23 @@ def mokusd2(
 	path1=path.replace("notebook/run.py","run/sd_run.py")
 	parser = launch_command_parser()
 	args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-	launch_command(args)
+	try:
+		launch_command(args)
+		err=False
+	except Exception as e:
+		err=e
+		
+	if gpu_num==1 and err:
+		path2=mk_yaml2()
+		parser = launch_command_parser()
+		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
+		try:
+			launch_command(args)
+			err=False
+		except Exception as e:
+			err=e
+	if err:
+		raise RuntimeError(err)
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")

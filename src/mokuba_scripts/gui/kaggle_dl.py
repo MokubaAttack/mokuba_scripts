@@ -1,7 +1,5 @@
 import FreeSimpleGUI as sg
-import tkinter as tk
 import threading
-import pyperclip
 import json
 import os
 
@@ -82,32 +80,6 @@ class kaggle_dl:
 				dataname=values["id"+eee]
 				self.thread1 = threading.Thread(target=self.run,args=(ownername,dataname,path,window))
 				self.thread1.start()
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif event=='MENU'+eee:
-			return self,"menu"
 		return self,False 
 	
 	def fin_func(self):

@@ -2,8 +2,6 @@ import os
 import json
 from PIL import Image
 import FreeSimpleGUI as sg
-import tkinter as tk
-import pyperclip
 
 from ..common.metadata import (
 	plus_meta,
@@ -198,8 +196,6 @@ class plus_metadata:
 	def loop_func(self,event,values,window):
 		if event == sg.WINDOW_CLOSED or event=="EXIT"+eee:
 			return self,True
-		elif event=='MENU'+eee:
-			return self,"menu"
 		elif event=="RUN"+eee:
 			if values["input"+eee]!="" and values["ckpt"+eee]!="":
 				try:
@@ -231,30 +227,6 @@ class plus_metadata:
 					window["info"+eee].update("fin : "+os.path.basename(values["input"]))
 				except:
 					window["info"+eee].update("error")
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
 		elif event=="save"+eee:
 			try:
 				self.savevalues(values)
@@ -268,14 +240,14 @@ class plus_metadata:
 				pass
 		elif event=="save2"+eee:
 			try:
-				value = sg.popup_get_file('save file',file_types=(('json File', '.json'),),save_as=True,keep_on_top=True)
+				value = sg.popup_get_file('save file',file_types=(('json File', '.json'),),save_as=True,keep_on_top=window.KeepOnTop)
 				if value!=None:
 					self.savevalues(values,value)
 			except:
 				pass
 		elif event=="load2"+eee:
 			try:
-				value = sg.popup_get_file('load file',file_types=(('json File', '.json'),),keep_on_top=True)
+				value = sg.popup_get_file('load file',file_types=(('json File', '.json'),),keep_on_top=window.KeepOnTop)
 				if value!=None:
 					self.loadvalues(window,value)
 			except:
@@ -295,14 +267,14 @@ class plus_metadata:
 					window["info"+eee].update("error")
 		elif event=="hum"+eee:
 			if values["hum"+eee]=="select file":
-				value = sg.popup_get_file('upscaler file',file_types=(('upscaler File', '.pth'),),initial_folder=home_dir,keep_on_top=True)
+				value = sg.popup_get_file('upscaler file',file_types=(('upscaler File', '.pth'),),initial_folder=home_dir,keep_on_top=window.KeepOnTop)
 				if value!=None:
 					window["hum"+eee].update(os.path.basename(value))
 				else:
 					window["hum"+eee].update("NEAREST")
 		elif event=="tum"+eee:
 			if values["tum"+eee]=="select file":
-				value = sg.popup_get_file('upscaler file',file_types=(('upscaler File', '.pth'),),initial_folder=home_dir,keep_on_top=True)
+				value = sg.popup_get_file('upscaler file',file_types=(('upscaler File', '.pth'),),initial_folder=home_dir,keep_on_top=window.KeepOnTop)
 				if value!=None:
 					window["tum"+eee].update(os.path.basename(value))
 				else:

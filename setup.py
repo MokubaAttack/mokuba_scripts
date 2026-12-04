@@ -22,9 +22,9 @@ def extras_need(w):
 		]
 	elif w=="xpu":
 		need=[
-			"torch @ https://download-r2.pytorch.org/whl/xpu/torch-2.14.0%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
-			"torchvision @ https://download-r2.pytorch.org/whl/xpu/torchvision-0.29.0%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
-			"triton-xpu @ https://download-r2.pytorch.org/whl/triton_xpu-3.8.0-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torch @ https://download-r2.pytorch.org/whl/xpu/torch-2.11.0%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torchvision @ https://download-r2.pytorch.org/whl/xpu/torchvision-0.26.0%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"triton-xpu @ https://download-r2.pytorch.org/whl/triton_xpu-3.7.0-cp3"+v+"-cp3"+v+"-"+p+".whl",
 		]
 	else:
 		need=[
@@ -37,7 +37,7 @@ def extras_need(w):
 if __name__=="__main__":
 	setup(
 		name='mokuba_scripts',
-		version='1.2.7',
+		version='1.2.8',
 		author='mokuba_attack',
 		author_email='mokuatta@nigge.rs',
 		package_dir={

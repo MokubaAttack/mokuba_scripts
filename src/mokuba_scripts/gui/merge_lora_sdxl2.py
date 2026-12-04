@@ -1,6 +1,4 @@
 import threading
-import tkinter as tk
-import pyperclip
 import FreeSimpleGUI as sg
 import json
 import os
@@ -43,8 +41,6 @@ class merge_lora_sdxl2:
 	def loop_func(self,event,values,window):
 		if event == sg.WINDOW_CLOSED or event=="EXIT"+eee:
 			return self,True
-		elif event=='MENU'+eee:
-			return self,"menu"
 		elif event=="RUN"+eee:
 			c1=not(values["ckpt1"+eee]=="" and values["ckpt2"+eee]=="" and values["ckpt3"+eee]=="" and values["ckpt4"+eee]=="")
 			if c1:
@@ -89,34 +85,10 @@ class merge_lora_sdxl2:
 				except:
 					token=""
 					
-				ok = sg.popup_ok_cancel(out_path,title='output file',keep_on_top=True)
+				ok = sg.popup_ok_cancel(out_path,title='output file',keep_on_top=window.KeepOnTop)
 				if ok=="OK":
 					self.thread1 = threading.Thread(target=mergelora,args=(names,weights,"float","fp16",None,out_path,meta,values["dof"+eee],window,token))
 					self.thread1.start()
-		elif "-copy-" in event:
-			try:
-				key=event.replace("-copy-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-			except:
-				pass
-		elif "-cut-" in event:
-			try:
-				key=event.replace("-cut-::","")
-				selected = window[key].widget.selection_get()
-				pyperclip.copy(selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
-		elif "-paste-" in event:
-			try:
-				key=event.replace("-paste-::","")
-				selected = pyperclip.paste()
-				insert_pos = window[key].widget.index("insert")
-				window[key].Widget.insert(insert_pos, selected)
-				window[key].widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
-			except:
-				pass
 		return self,False
 		
 	def fin_func(self):
