@@ -7,10 +7,12 @@ from accelerate.commands.launch import (
 	launch_command
 )
 import time
+import subprocess
+import sys
 
 from ..common.yaml import (
 	mk_yaml,
-	mk_yaml2
+	get_dev
 )
 from ..common.icon import (
 	green_icon,
@@ -193,34 +195,33 @@ class animagui:
 		"shift":shift,
 		"clip_skip":clip_skip,
 		}
+		gpu_num=int(values["gpu_number"])
+		if gpu_num==1:
+			params["device"]=get_dev()
+		else:
+			params["device"]=None
 		f=open(cache_dir+"/params.json","w")
 		json.dump(params,f,indent=2)
 		f.close()
 		self.savevalues(values,values["out"]+"_params.json")
 
-		gpu_num=int(values["gpu_number"])
 		path=__file__.replace("\\","/")
 		path1=path.replace("gui/animagui.py","run/anima_run.py")
-		path2=mk_yaml(gpu_num)
-		parser = launch_command_parser()
-		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-		try:
-			launch_command(args)
-			err=False
-		except Exception as e:
-			err=e
-			
-		if gpu_num==1 and err:
-			path2=mk_yaml2()
+		if gpu_num==1:
+			args=[sys.executable,path1]
+			path2=cache_dir+"/process_params.yaml"
+			try:
+				subprocess.run(args,check=True,env=os.environ.copy())
+			except Exception as e:
+				print(e)
+		else:
+			path2=mk_yaml(gpu_num)
 			parser = launch_command_parser()
 			args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
 			try:
 				launch_command(args)
-				err=False
 			except Exception as e:
-				err=e
-		if err:
-			print(err)
+				print(e)
 
 		if os.path.exists(cache_dir+"/params.json"):
 			os.remove(cache_dir+"/params.json")

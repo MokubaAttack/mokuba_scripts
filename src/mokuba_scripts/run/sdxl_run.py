@@ -1,9 +1,6 @@
 from mokuba_scripts.notebook.workflow import mokusdxl
 import json
-from mokuba_scripts import (
-	home_dir,
-	cache_dir
-)
+from mokuba_scripts import cache_dir
 
 if __name__ == "__main__":
 	f=open(cache_dir+"/params.json","r")
@@ -44,4 +41,5 @@ if __name__ == "__main__":
 		cs=sd["cs"],
 		qprompt=sd["qprompt"],
 		qn_prompt=sd["qn_prompt"],
+		device=sd["device"],
 	)

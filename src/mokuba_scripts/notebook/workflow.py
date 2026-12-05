@@ -51,6 +51,7 @@ def mokuani(
 	token="",
 	shift=3.0,
 	clip_skip=1,
+	device=None,
 ):
 	if not(isinstance(url, list)):
 		url=[]
@@ -64,8 +65,19 @@ def mokuani(
 	else:
 		dtype=torch.float32
 
-	distributed_state = PartialState()
-	seed,pic_number=make_seed(seed,pic_number,distributed_state)
+	if device==None:
+		distributed_state = PartialState()
+		dev=distributed_state.device
+		process_ind=distributed_state.process_index
+		count=distributed_state.num_processes
+		is_main_process=distributed_state.is_main_process
+	else:
+		distributed_state=device
+		dev=device
+		process_ind=0
+		count=1
+		is_main_process=True
+	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
 	base_safe=str(base_safe)
@@ -73,15 +85,16 @@ def mokuani(
 	if m!=None:
 		ver_id=base_safe
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
-		if not(os.path.exists(base_safe)) and distributed_state.is_main_process:
+		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
 				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			dlc(ver_id,base_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	if len(loras)!=len(lora_weights):
@@ -93,20 +106,17 @@ def mokuani(
 			ver_id=line
 			line=safe_folder+"lora/"+line+".safetensors"
 			loras[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
-
-	dev=distributed_state.device
-	process_ind=distributed_state.process_index
-	count=distributed_state.num_processes
 
 	pipe=mokuanipipe()
 	if base_safe.endswith(".safetensors"):
@@ -121,13 +131,14 @@ def mokuani(
 			line=line+".safetensors"
 		pipe.load_lycoris(path=line,weight=w)
 
-	if not(os.path.exists(out_folder+"/0")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/0")) and is_main_process:
 		os.makedirs(out_folder+"/0")
 	ut=out_folder.replace("\\","/").split("/")[-1]
 	
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	imgs=[]
@@ -152,23 +163,26 @@ def mokuani(
 			drop_path=ut+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()	
 	
 	if mode==0:
-		distributed_state.wait_for_everyone()
-		if url!=[] and distributed_state.is_main_process:
+		if device==None:
+			distributed_state.wait_for_everyone()
+		if url!=[] and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
 			os.remove("archive_shutil.zip")
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 	
-	if not(os.path.exists(out_folder+"/1")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/1")) and is_main_process:
 		os.makedirs(out_folder+"/1")
 	
 	pipe.make_upscaler(Interpolation,dev)
@@ -177,8 +191,9 @@ def mokuani(
 	for i,img in enumerate(imgs):
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
 
@@ -204,19 +219,22 @@ def mokuani(
 			drop_path=ut+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
-	distributed_state.wait_for_everyone()
-	if url!=[] and distributed_state.is_main_process:
+	if device==None:
+		distributed_state.wait_for_everyone()
+	if url!=[] and is_main_process:
 		shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 		drop_path=ut+".zip"
 		up_drop("archive_shutil.zip",drop_path,url)
 		os.remove("archive_shutil.zip")
-	distributed_state.wait_for_everyone()
-	distributed_state.destroy_process_group()
+	if device==None:
+		distributed_state.wait_for_everyone()
+		distributed_state.destroy_process_group()
 		
 def mokusdxl(
 	loras=[],
@@ -252,6 +270,7 @@ def mokusdxl(
 	qprompt="masterpiece, best quality, ultra detailed",
 	qn_prompt="worst quality, low quality, normal quality",
 	token="",
+	device=None,
 ):
 	if not(isinstance(url, list)):
 		url=[]
@@ -265,8 +284,19 @@ def mokusdxl(
 	else:
 		dtype=torch.float32
 
-	distributed_state = PartialState()
-	seed,pic_number=make_seed(seed,pic_number,distributed_state)
+	if device==None:
+		distributed_state = PartialState()
+		dev=distributed_state.device
+		process_ind=distributed_state.process_index
+		count=distributed_state.num_processes
+		is_main_process=distributed_state.is_main_process
+	else:
+		distributed_state=device
+		dev=device
+		process_ind=0
+		count=1
+		is_main_process=True
+	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
 	base_safe=str(base_safe)
@@ -274,15 +304,16 @@ def mokusdxl(
 	if m!=None:
 		ver_id=base_safe
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
-		if not(os.path.exists(base_safe)) and distributed_state.is_main_process:
+		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
 				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			dlc(ver_id,base_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	vae_safe=str(vae_safe)
@@ -290,15 +321,16 @@ def mokusdxl(
 	if m!=None:
 		ver_id=vae_safe
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
-		if not(os.path.exists(vae_safe)) and distributed_state.is_main_process:
+		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
 				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
 			dlc(ver_id,vae_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	if len(loras)!=len(lora_weights):
@@ -310,15 +342,16 @@ def mokusdxl(
 			ver_id=line
 			line=safe_folder+"lora/"+line+".safetensors"
 			loras[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	for i,line in enumerate(pos_emb):
@@ -328,15 +361,16 @@ def mokusdxl(
 			ver_id=line
 			line=safe_folder+"embed/"+line+".safetensors"
 			pos_emb[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	for i,line in enumerate(neg_emb):
@@ -346,24 +380,20 @@ def mokusdxl(
 			ver_id=line
 			line=safe_folder+"embed/"+line+".safetensors"
 			neg_emb[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 				
-	if mode!=0 and mode!=1 and ccs!=0 and distributed_state.is_main_process:
+	if mode!=0 and mode!=1 and ccs!=0 and is_main_process:
 		check_control_sdxl()
-
-	dev=distributed_state.device
-	process_ind=distributed_state.process_index
-	count=distributed_state.num_processes
-	distributed_state.wait_for_everyone()
 
 	pipe=mokusdxlpipe()
 	if base_safe.endswith(".safetensors"):
@@ -393,13 +423,14 @@ def mokusdxl(
 	if freezeunet:
 		pipe.set_freeze_unet()
 
-	if not(os.path.exists(out_folder+"/0")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/0")) and is_main_process:
 		os.makedirs(out_folder+"/0")
 	ut=out_folder.replace("\\","/").split("/")[-1]
 	
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	imgs=[]
@@ -423,23 +454,26 @@ def mokusdxl(
 			drop_path=ut+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
 	if mode==0:
-		distributed_state.wait_for_everyone()
-		if url!=[] and distributed_state.is_main_process:
+		if device==None:
+			distributed_state.wait_for_everyone()
+		if url!=[] and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
 			os.remove("archive_shutil.zip")
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
-	if not(os.path.exists(out_folder+"/1")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/1")) and is_main_process:
 		os.makedirs(out_folder+"/1")
 
 	pipe.make_upscaler(Interpolation,dev)
@@ -448,8 +482,9 @@ def mokusdxl(
 	for i,img in enumerate(imgs):
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
 
@@ -474,23 +509,26 @@ def mokusdxl(
 			drop_path=ut+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
 	if mode==1:
-		distributed_state.wait_for_everyone()
-		if url!=[] and distributed_state.is_main_process:
+		if device==None:
+			distributed_state.wait_for_everyone()
+		if url!=[] and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
 			os.remove("archive_shutil.zip")
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
-	if not(os.path.exists(out_folder+"/2")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/2")) and is_main_process:
 		os.makedirs(out_folder+"/2")
 
 	pipe.make_upscaler(Interpolation,dev)
@@ -503,8 +541,9 @@ def mokusdxl(
 	for i,img in enumerate(imgs):
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
 
@@ -529,19 +568,22 @@ def mokusdxl(
 			drop_path=ut+"/2/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
-	distributed_state.wait_for_everyone()
-	if url!=[] and distributed_state.is_main_process:
+	if device==None:
+		distributed_state.wait_for_everyone()
+	if url!=[] and is_main_process:
 		shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 		drop_path=ut+".zip"
 		up_drop("archive_shutil.zip",drop_path,url)
 		os.remove("archive_shutil.zip")
-	distributed_state.wait_for_everyone()
-	distributed_state.destroy_process_group()
+	if device==None:
+		distributed_state.wait_for_everyone()
+		distributed_state.destroy_process_group()
 	
 def mokusd(
 	loras=[],
@@ -577,6 +619,7 @@ def mokusd(
 	qprompt="masterpiece, best quality, ultra detailed",
 	qn_prompt="worst quality, low quality, normal quality",
 	token="",
+	device=None,
 ):
 	if not(isinstance(url, list)):
 		url=[]
@@ -590,8 +633,19 @@ def mokusd(
 	else:
 		dtype=torch.float32
 
-	distributed_state = PartialState()
-	seed,pic_number=make_seed(seed,pic_number,distributed_state)
+	if device==None:
+		distributed_state = PartialState()
+		dev=distributed_state.device
+		process_ind=distributed_state.process_index
+		count=distributed_state.num_processes
+		is_main_process=distributed_state.is_main_process
+	else:
+		distributed_state=device
+		dev=device
+		process_ind=0
+		count=1
+		is_main_process=True
+	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
 	base_safe=str(base_safe)
@@ -599,15 +653,16 @@ def mokusd(
 	if m!=None:
 		ver_id=base_safe
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
-		if not(os.path.exists(base_safe)) and distributed_state.is_main_process:
+		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
 				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			dlc(ver_id,base_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	vae_safe=str(vae_safe)
@@ -615,15 +670,16 @@ def mokusd(
 	if m!=None:
 		ver_id=vae_safe
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
-		if not(os.path.exists(vae_safe)) and distributed_state.is_main_process:
+		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
 				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
 			dlc(ver_id,vae_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 	
 	if len(loras)!=len(lora_weights):
@@ -635,12 +691,17 @@ def mokusd(
 			ver_id=line
 			line=safe_folder+"lora/"+line+".safetensors"
 			loras[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				dlc(ver_id,line,token)
+	if os.path.exists(cache_dir+"/stop_thread"):
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
+		return
 
 	for i,line in enumerate(pos_emb):
 		line=str(line)
@@ -649,15 +710,16 @@ def mokusd(
 			ver_id=line
 			line=safe_folder+"embed/"+line+".safetensors"
 			pos_emb[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	for i,line in enumerate(neg_emb):
@@ -667,24 +729,20 @@ def mokusd(
 			ver_id=line
 			line=safe_folder+"embed/"+line+".safetensors"
 			neg_emb[i]=line
-			if not(os.path.exists(line)) and distributed_state.is_main_process:
+			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
 					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 				
-	if mode!=0 and mode!=1 and ccs!=0 and distributed_state.is_main_process:
+	if mode!=0 and mode!=1 and ccs!=0 and is_main_process:
 		check_control_sd()
-
-	dev=distributed_state.device
-	process_ind=distributed_state.process_index
-	count=distributed_state.num_processes
-	distributed_state.wait_for_everyone()
 
 	pipe=mokusdpipe()
 	if base_safe.endswith(".safetensors"):
@@ -714,13 +772,14 @@ def mokusd(
 	if freezeunet:
 		pipe.set_freeze_unet()
 
-	if not(os.path.exists(out_folder+"/0")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/0")) and is_main_process:
 		os.makedirs(out_folder+"/0")
 	ut=out_folder.replace("\\","/").split("/")[-1]
 	
 	if os.path.exists(cache_dir+"/stop_thread"):
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
 	imgs=[]
@@ -744,23 +803,26 @@ def mokusd(
 			drop_path=ut+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
 	if mode==0:
-		distributed_state.wait_for_everyone()
-		if url!=[] and distributed_state.is_main_process:
+		if device==None:
+			distributed_state.wait_for_everyone()
+		if url!=[] and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
 			os.remove("archive_shutil.zip")
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
-	if not(os.path.exists(out_folder+"/1")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/1")) and is_main_process:
 		os.makedirs(out_folder+"/1")
 
 	pipe.make_upscaler(Interpolation,dev)
@@ -769,8 +831,9 @@ def mokusd(
 	for i,img in enumerate(imgs):
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
 
@@ -795,23 +858,26 @@ def mokusd(
 			drop_path=ut+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
 	if mode==1:
-		distributed_state.wait_for_everyone()
-		if url!=[] and distributed_state.is_main_process:
+		if device==None:
+			distributed_state.wait_for_everyone()
+		if url!=[] and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
 			os.remove("archive_shutil.zip")
-		distributed_state.wait_for_everyone()
-		distributed_state.destroy_process_group()
+		if device==None:
+			distributed_state.wait_for_everyone()
+			distributed_state.destroy_process_group()
 		return
 
-	if not(os.path.exists(out_folder+"/2")) and distributed_state.is_main_process:
+	if not(os.path.exists(out_folder+"/2")) and is_main_process:
 		os.makedirs(out_folder+"/2")
 
 	pipe.make_upscaler(Interpolation,dev)
@@ -824,8 +890,9 @@ def mokusd(
 	for i,img in enumerate(imgs):
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
 
@@ -850,16 +917,19 @@ def mokusd(
 			drop_path=ut+"/2/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
-			distributed_state.wait_for_everyone()
-			distributed_state.destroy_process_group()
+			if device==None:
+				distributed_state.wait_for_everyone()
+				distributed_state.destroy_process_group()
 			return
 		flush()
 
-	distributed_state.wait_for_everyone()
-	if url!=[] and distributed_state.is_main_process:
+	if device==None:
+		distributed_state.wait_for_everyone()
+	if url!=[] and is_main_process:
 		shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 		drop_path=ut+".zip"
 		up_drop("archive_shutil.zip",drop_path,url)
 		os.remove("archive_shutil.zip")
-	distributed_state.wait_for_everyone()
-	distributed_state.destroy_process_group()
+	if device==None:
+		distributed_state.wait_for_everyone()
+		distributed_state.destroy_process_group()

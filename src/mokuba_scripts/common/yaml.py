@@ -68,37 +68,32 @@ def mk_yaml(n=0):
 	elif n==1:
 		sd["use_cpu"] = False
 		sd["num_processes"] = 1
-		sd["distributed_type"] = t2
+		sd["distributed_type"] = "NO"
 	else:
 		sd["distributed_type"] = t2
 		sd["use_cpu"] = False
-		sd["num_processes"] = 2
+		sd["num_processes"] = n
 
 	f=open(cache_dir+"/process_params.yaml","w")
 	json.dump(sd,f,indent=2)
 	f.close()
 	return cache_dir+"/process_params.yaml"
 	
-def mk_yaml2():
-	sd={
-		"compute_environment": "LOCAL_MACHINE",
-		"debug": False,
-		"distributed_type": "NO",
-		"downcast_bf16": False,
-		"enable_cpu_affinity": False,
-		"machine_rank": 0,
-		"main_training_function": "main",
-		"mixed_precision": "no",
-		"num_machines": 1,
-		"num_processes": 1,
-		"rdzv_backend": "static",
-		"same_network": False,
-		"tpu_use_cluster": False,
-		"tpu_use_sudo": False,
-		"use_cpu": False
-	}
-
-	f=open(cache_dir+"/process_params.yaml","w")
-	json.dump(sd,f,indent=2)
-	f.close()
-	return cache_dir+"/process_params.yaml"
+def get_dev():
+	if is_mlu_available():
+		return "mlu"
+	if is_sdaa_available():
+		return "sdaa"
+	elif is_musa_available():
+		return "musa"
+	elif is_hpu_available():
+		return "hpu"
+	elif torch.cuda.is_available():
+		return "cuda"
+	elif is_xpu_available():
+		return "xpu"
+	elif is_npu_available():
+		return "npu"
+	elif is_neuron_available():
+		return "neuron"
+	return "cpu"

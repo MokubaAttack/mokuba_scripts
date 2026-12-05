@@ -1,9 +1,6 @@
 from mokuba_scripts.notebook.workflow import mokuani
 import json
-from mokuba_scripts import (
-	home_dir,
-	cache_dir
-)
+from mokuba_scripts import cache_dir
 
 if __name__ == "__main__":
 	f=open(cache_dir+"/params.json","r")
@@ -34,5 +31,6 @@ if __name__ == "__main__":
 		ss=sd["ss"],
 		token=sd["token"],
 		shift=sd["shift"],
-		clip_skip=sd["clip_skip"]
+		clip_skip=sd["clip_skip"],
+		device=sd["device"],
 	)

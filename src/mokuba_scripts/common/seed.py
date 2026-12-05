@@ -1,6 +1,6 @@
 import random
 
-def make_seed(seed,pic_number,d):
+def make_seed(seed,pic_number,process_ind,count):
 	if isinstance(seed, list):
 		pic_number=len(seed)
 		for i in range(pic_number):
@@ -25,8 +25,6 @@ def make_seed(seed,pic_number,d):
 			for i in range(pic_number):
 				seed.append(random.randint(1, 2**31-1))
 	new_seed=[]
-	process_ind=d.process_index
-	count=d.num_processes
 	n=process_ind
 	for i,s in enumerate(seed):
 		if i==n:

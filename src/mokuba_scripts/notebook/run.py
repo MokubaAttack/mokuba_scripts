@@ -5,14 +5,17 @@ from accelerate.commands.launch import (
 	launch_command_parser,
 	launch_command
 )
+import subprocess
+import sys
 
 from ..common.yaml import (
 	mk_yaml,
-	mk_yaml2
+	get_dev
 )
 from .. import cache_dir
 
 path=__file__.replace("\\","/")
+path2=cache_dir+"/process_params.yaml"
 
 def mokuani2(
 	loras=[],
@@ -67,31 +70,29 @@ def mokuani2(
 	"shift":shift,
 	"clip_skip":clip_skip
 	}
+	if gpu_num==1:
+		params["device"]=get_dev()
+	else:
+		params["device"]=None
 	f=open(cache_dir+"/params.json","w")
 	json.dump(params,f,indent=2)
 	f.close()
 	
 	path1=path.replace("notebook/run.py","run/anima_run.py")
-	path2=mk_yaml(gpu_num)
-	parser = launch_command_parser()
-	args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-	try:
-		launch_command(args)
-		err=False
-	except Exception as e:
-		err=e
-		
-	if gpu_num==1 and err:
-		path2=mk_yaml2()
+	if gpu_num==1:
+		args=[sys.executable,path1]
+		try:
+			subprocess.run(args, check=True,env=os.environ.copy())
+		except Exception as e:
+			raise RuntimeError(e)
+	else:
+		mk_yaml(gpu_num)
 		parser = launch_command_parser()
 		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
 		try:
 			launch_command(args)
-			err=False
 		except Exception as e:
-			err=e
-	if err:
-		raise RuntimeError(err)
+			raise RuntimeError(e)
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -172,31 +173,30 @@ def mokusdxl2(
 	"qprompt":qprompt,
 	"qn_prompt":qn_prompt,
 	}
+	if gpu_num==1:
+		params["device"]=get_dev()
+	else:
+		params["device"]=None
 	f=open(cache_dir+"/params.json","w")
 	json.dump(params,f,indent=2)
 	f.close()
 	
 	path2=mk_yaml(gpu_num)
 	path1=path.replace("notebook/run.py","run/sdxl_run.py")
-	parser = launch_command_parser()
-	args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-	try:
-		launch_command(args)
-		err=False
-	except Exception as e:
-		err=e
-		
-	if gpu_num==1 and err:
-		path2=mk_yaml2()
+	if gpu_num==1:
+		args=[sys.executable,path1]
+		try:
+			subprocess.run(args, check=True,env=os.environ.copy())
+		except Exception as e:
+			raise RuntimeError(e)
+	else:
+		mk_yaml(gpu_num)
 		parser = launch_command_parser()
 		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
 		try:
 			launch_command(args)
-			err=False
 		except Exception as e:
-			err=e
-	if err:
-		raise RuntimeError(err)
+			raise RuntimeError(e)
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -277,31 +277,29 @@ def mokusd2(
 	"qprompt":qprompt,
 	"qn_prompt":qn_prompt,
 	}
+	if gpu_num==1:
+		params["device"]=get_dev()
+	else:
+		params["device"]=None
 	f=open(cache_dir+"/params.json","w")
 	json.dump(params,f,indent=2)
 	f.close()
 	
 	path2=mk_yaml(gpu_num)
-	path1=path.replace("notebook/run.py","run/sd_run.py")
-	parser = launch_command_parser()
-	args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-	try:
-		launch_command(args)
-		err=False
-	except Exception as e:
-		err=e
-		
-	if gpu_num==1 and err:
-		path2=mk_yaml2()
+	if gpu_num==1:
+		args=[sys.executable,path1]
+		try:
+			subprocess.run(args, check=True,env=os.environ.copy())
+		except Exception as e:
+			raise RuntimeError(e)
+	else:
+		mk_yaml(gpu_num)
 		parser = launch_command_parser()
 		args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
 		try:
 			launch_command(args)
-			err=False
 		except Exception as e:
-			err=e
-	if err:
-		raise RuntimeError(err)
+			raise RuntimeError(e)
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
