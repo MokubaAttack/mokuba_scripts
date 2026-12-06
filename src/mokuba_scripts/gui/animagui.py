@@ -55,7 +55,7 @@ class animagui:
 	def mokuani2(
 		self,values,win,
 	):
-		start=time.time()
+		start=round(time.time())
 		keys=list(values)
 		for key in keys:
 			values[key.removesuffix(eee)]=values.pop(key)
@@ -210,10 +210,16 @@ class animagui:
 		if gpu_num==1:
 			args=[sys.executable,path1]
 			path2=cache_dir+"/process_params.yaml"
-			try:
-				subprocess.run(args,check=True,env=os.environ.copy())
-			except Exception as e:
-				print(e)
+			res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env=os.environ.copy())
+			for ind,line in enumerate(res.stdout):
+				line=line.rstrip()
+				if ind!=0:
+					if line.endswith("]"):
+						line="\r"+line
+					else:
+						line="\n"+line
+				print(line,end="")
+			print("\n",end="")
 		else:
 			path2=mk_yaml(gpu_num)
 			parser = launch_command_parser()
@@ -229,9 +235,9 @@ class animagui:
 			os.remove(path2)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			os.remove(cache_dir+"/stop_thread")
-		end=time.time()
-		process_min=int(round(end-start)/60)
-		process_sec=round(end-start)-60*process_min
+		end=round(time.time())
+		process_min=int((end-start)/60)
+		process_sec=end-start-60*process_min
 		print(str(process_min)+"min"+str(process_sec)+"sec")
 		win.set_icon(pngbase64=green_icon)
 		for k in win.key_dict:

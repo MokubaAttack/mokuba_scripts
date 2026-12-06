@@ -287,10 +287,16 @@ class sdgui:
 		if gpu_num==1:
 			args=[sys.executable,path1]
 			path2=cache_dir+"/process_params.yaml"
-			try:
-				subprocess.run(args,check=True,env=os.environ.copy())
-			except Exception as e:
-				print(e)
+			res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env=os.environ.copy())
+			for ind,line in enumerate(res.stdout):
+				line=line.rstrip()
+				if ind!=0:
+					if line.endswith("]"):
+						line="\r"+line
+					else:
+						line="\n"+line
+				print(line,end="")
+			print("\n",end="")
 		else:
 			path2=mk_yaml(gpu_num)
 			parser = launch_command_parser()

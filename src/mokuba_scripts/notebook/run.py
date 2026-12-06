@@ -81,10 +81,18 @@ def mokuani2(
 	path1=path.replace("notebook/run.py","run/anima_run.py")
 	if gpu_num==1:
 		args=[sys.executable,path1]
-		try:
-			subprocess.run(args, check=True,env=os.environ.copy())
-		except Exception as e:
-			raise RuntimeError(e)
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=os.environ.copy())
+		for ind,line in enumerate(res.stdout):
+			line=line.rstrip()
+			if ind!=0:
+				if line.endswith("]"):
+					line="\r"+line
+				else:
+					line="\n"+line
+			print(line,end="")
+		print("\n",end="")
+		if res.returncode!=0:
+			raise RuntimeError(res.stderr)
 	else:
 		mk_yaml(gpu_num)
 		parser = launch_command_parser()
@@ -185,10 +193,18 @@ def mokusdxl2(
 	path1=path.replace("notebook/run.py","run/sdxl_run.py")
 	if gpu_num==1:
 		args=[sys.executable,path1]
-		try:
-			subprocess.run(args, check=True,env=os.environ.copy())
-		except Exception as e:
-			raise RuntimeError(e)
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=os.environ.copy())
+		for ind,line in enumerate(res.stdout):
+			line=line.rstrip()
+			if ind!=0:
+				if line.endswith("]"):
+					line="\r"+line
+				else:
+					line="\n"+line
+			print(line,end="")
+		print("\n",end="")
+		if res.returncode!=0:
+			raise RuntimeError(res.stderr)
 	else:
 		mk_yaml(gpu_num)
 		parser = launch_command_parser()
@@ -288,10 +304,18 @@ def mokusd2(
 	path2=mk_yaml(gpu_num)
 	if gpu_num==1:
 		args=[sys.executable,path1]
-		try:
-			subprocess.run(args, check=True,env=os.environ.copy())
-		except Exception as e:
-			raise RuntimeError(e)
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=os.environ.copy())
+		for ind,line in enumerate(res.stdout):
+			line=line.rstrip()
+			if ind!=0:
+				if line.endswith("]"):
+					line="\r"+line
+				else:
+					line="\n"+line
+			print(line,end="")
+		print("\n",end="")
+		if res.returncode!=0:
+			raise RuntimeError(res.stderr)
 	else:
 		mk_yaml(gpu_num)
 		parser = launch_command_parser()
