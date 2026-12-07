@@ -28,25 +28,34 @@ class kaggle_dl:
 			t=d["kaggle_token"]
 			username=d["kaggle_username"]
 		except:
-			win["info"+eee].update("error")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 			return
 		try:
 			dlk(ownername,dataname,username,t,path)
-			win["info"+eee].update("fin")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
+			try:
+				win["info"+eee].update("fin")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 		except:
-			win["info"+eee].update("error")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 			return
 	
 	def layout(self):

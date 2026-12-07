@@ -8,7 +8,34 @@ def up_drop(path,path2,url):
 		app_secret=url[1]
 		)
 	f=open(path, "rb")
-	dbx.files_upload(f.read(), "/"+path2,mode=dropbox.files.WriteMode("overwrite"))
+	file_size = os.path.getsize(path)
+	CHUNK_SIZE = 2 * 1024 * 1024
+	if file_size <= CHUNK_SIZE:
+		dbx.files_upload(f.read(), "/"+path2,mode=dropbox.files.WriteMode("overwrite"))
+	else:
+		upload_session_start_result = dbx.files_upload_session_start(f.read(CHUNK_SIZE))
+		cursor = dropbox.files.UploadSessionCursor(
+			session_id=upload_session_start_result.session_id,
+			offset=f.tell()
+		)
+		commit = dropbox.files.CommitInfo(
+			path="/"+path2,
+			mode=dropbox.files.WriteMode("overwrite"),
+			mute=True
+		)
+		while f.tell() < file_size:
+			if ((file_size - f.tell()) <= CHUNK_SIZE):
+				dbx.files_upload_session_finish(
+					f.read(CHUNK_SIZE),
+					cursor,
+					commit
+				)
+			else:
+				dbx.files_upload_session_append_v2(
+					f.read(CHUNK_SIZE),
+					cursor
+				)
+				cursor.offset = f.tell()
 	f.close()
 	del dbx
 	

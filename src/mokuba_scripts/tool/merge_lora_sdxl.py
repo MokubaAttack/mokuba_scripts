@@ -9,7 +9,7 @@ from ..common.icon import (
 	green_icon,
 	red_icon
 )
-from . import str_to_dtype
+from ..common.func import str_to_dtype
 from .. import cache_dir
 
 CLAMP_QUANTILE=0.99
@@ -35,14 +35,14 @@ def mergelora(
 			if k1.startswith("RUN"):
 				win[k1].Update(disabled=True)
 	if len(loras) != len(weights):
-		if win==None:
-			print("number of models must be equal to number of ratios.")
-		else:
+		try:
 			win["info"+eee].update("number of models must be equal to number of ratios.")
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
+		except:
+			print("number of models must be equal to number of ratios.")
 		return
 
 	merge_dtype = str_to_dtype(precision)
@@ -61,26 +61,26 @@ def mergelora(
 			lora=safe_folder+lora+".safetensors"
 			loras[i]=lora
 			if token=="":
-				if win==None:
-					print("civitai token doesn't input.")
-				else:
+				try:
 					win["info"+eee].update("civitai token doesn't input.")
 					win.set_icon(pngbase64=green_icon)
 					for k1 in win.key_dict:
 						if k1.startswith("RUN"):
 							win[k1].Update(disabled=False)
+				except:
+					print("civitai token doesn't input.")
 				return
 			dlc(ver_id,lora,token)
 		sd=box.lora(lora)
 		if sd=={}:
-			if win==None:
-				print(os.path.basename(lora)+" isn't supported.")
-			else:
+			try:
 				win["info"+eee].update(os.path.basename(lora)+" isn't supported.")
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
+			except:
+				print(os.path.basename(lora)+" isn't supported.")
 			return
 		sds.append(sd)
 		keys=keys+list(sd)
@@ -95,9 +95,12 @@ def mergelora(
 
 	for k in keys:
 		key_count=key_count+1
-		if win!=None:
-			win["info"+eee].update("svd : "+str(key_count)+"/"+str(key_sum))
-		else:
+		try:
+			if win!=None:
+				win["info"+eee].update("svd : "+str(key_count)+"/"+str(key_sum))
+			else:
+				print("\r"+str(key_count)+"/"+str(key_sum),end="")
+		except:
 			print("\r"+str(key_count)+"/"+str(key_sum),end="")
 		if not(k.endswith(".lora_down.weight")):
 			continue
@@ -109,14 +112,15 @@ def mergelora(
 			wa=sds[i].pop(k)
 			wb=sds[i].pop(k.replace(".lora_down.weight",".lora_up.weight"))
 			if torch.any(torch.isnan(wa)) or torch.any(torch.isnan(wb)):
-				if win==None:
-					print(os.path.basename(loras[i])+" has nan.")
-				else:
+				try:
 					win["info"+eee].update(os.path.basename(loras[i])+" has nan.")
 					win.set_icon(pngbase64=green_icon)
 					for k1 in win.key_dict:
 						if k1.startswith("RUN"):
 							win[k1].Update(disabled=False)
+				except:
+					print("")
+					print(os.path.basename(loras[i])+" has nan.")
 				return
 
 			network_dim = wa.size()[0]
@@ -206,12 +210,12 @@ def mergelora(
 			path=lora.replace("\\","/")
 			path=path.split("/")[-1]
 			os.remove(cache_dir+"/"+path+".txt")
-	if win==None:
-		print("")
-		print("fin")
-	else:
+	try:
 		win["info"+eee].update("fin")
 		win.set_icon(pngbase64=green_icon)
 		for k1 in win.key_dict:
 			if k1.startswith("RUN"):
 				win[k1].Update(disabled=False)
+	except:
+		print("")
+		print("fin")

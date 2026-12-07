@@ -27,25 +27,34 @@ class civitai_dl:
 				d = json.load(f)
 			t=d["civitai_token"]
 		except:
-			win["info"+eee].update("error")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 			return
 		try:
 			dlc(i,path,t)
-			win["info"+eee].update("fin")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
+			try:
+				win["info"+eee].update("fin")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 		except:
-			win["info"+eee].update("error")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 			return
 	
 	def layout(self):

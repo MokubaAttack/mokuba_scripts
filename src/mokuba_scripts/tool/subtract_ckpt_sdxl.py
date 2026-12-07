@@ -35,14 +35,14 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 				win[k1].Update(disabled=True)
 
 	if not(out_path.endswith(".safetensors")):
-		if win==None:
-			print("the output path is needed to be a safetensors file.")
-		else:
+		try:
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
 			win["info"+eee].update("the output path is needed to be a safetensors file.")
+		except:
+			print("the output path is needed to be a safetensors file.")
 		return
 
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
@@ -54,60 +54,60 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 			path=safe_folder+path+".safetensors"
 			ckpts[ind]=path
 			if token=="":
-				if win==None:
-					print("civitai token doesn't input.")
-				else:
+				try:
 					win["info"+eee].update("civitai token doesn't input.")
 					win.set_icon(pngbase64=green_icon)
 					for k1 in win.key_dict:
 						if k1.startswith("RUN"):
 							win[k1].Update(disabled=False)
+				except:
+					print("civitai token doesn't input.")
 				return
 			dlc(ver_id,path,token)
 		if not(os.path.exists(path)):
-			if win==None:
-				print(path+" does not exist.")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update(os.path.basename(path)+" does not exist.")
+			except:
+				print(path+" does not exist.")
 			return
 	
-	if win!=None:
+	try:
 		win["info"+eee].update("loading "+os.path.basename(ckpts[0]))
-	else:
+	except:
 		print("loading "+os.path.basename(ckpts[0]))
 
 	try:
 		keys0,p0=subfunc(ckpts[0],0)
 	except:
-		if win!=None:
+		try:
 			win["info"+eee].update(os.path.basename(ckpts[0])+" isn't supported.")
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
-		else:
+		except:
 			print(os.path.basename(ckpts[0])+" isn't supported.")
 		return
 		
-	if win!=None:
+	try:
 		win["info"+eee].update("loading "+os.path.basename(ckpts[1]))
-	else:
+	except:
 		print("loading "+os.path.basename(ckpts[1]))
 		
 	try:
 		keys1,p1=subfunc(ckpts[1],1)
 	except:
-		if win!=None:
+		try:
 			win["info"+eee].update(os.path.basename(ckpts[1])+" isn't supported.")
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
-		else:
+		except:
 			print(os.path.basename(ckpts[1])+" isn't supported.")
 		return
 		
@@ -121,9 +121,12 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 	
 	for k in keys0:
 		key_count=key_count+1
-		if win!=None:
-			win["info"+eee].update("subtracting "+str(key_count)+"/"+str(dict_sum))
-		else:
+		try:
+			if win!=None:
+				win["info"+eee].update("subtracting "+str(key_count)+"/"+str(dict_sum))
+			else:
+				print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
+		except:
 			print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
 
 		try:
@@ -132,12 +135,15 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 		except:
 			if win==None:
 				print("Unsupported Sdxl checkpoint key: "+k)
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("Unsupported Sdxl checkpoint key: "+k)
+			except:
+				print("")
+				print("Unsupported Sdxl checkpoint key: "+k)
 			os.remove(p1)
 			os.remove(p0)
 			return
@@ -197,13 +203,13 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 	os.remove(p1)
 	os.remove(p0)
 	save_file(out_dict,out_path)
-	if win==None:
-		print("")
-		print("fin")
-	else:
+	try:
 		win.set_icon(pngbase64=green_icon)
 		for k1 in win.key_dict:
 			if k1.startswith("RUN"):
 				win[k1].Update(disabled=False)
 		win["info"+eee].update("fin")
+	except:
+		print("")
+		print("fin")
 	

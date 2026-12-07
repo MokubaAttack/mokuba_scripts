@@ -2,18 +2,8 @@ import FreeSimpleGUI as sg
 import json
 import os
 import threading
-from accelerate.commands.launch import (
-	launch_command_parser,
-	launch_command
-)
-import time
-import subprocess
-import sys
 
-from ..common.yaml import (
-	mk_yaml,
-	get_dev
-)
+from ..tool.run import mokuani2
 from ..common.icon import (
 	green_icon,
 	red_icon
@@ -49,13 +39,13 @@ class animagui:
 		"dtype":"bf16",
 		"shift":"3.0",
 		"clip_skip":"1",
+		"gpu_number":"1",
 	}
 	default_json=home_dir+"/anima_default.json"
 
-	def mokuani2(
+	def run(
 		self,values,win,
 	):
-		start=round(time.time())
 		keys=list(values)
 		for key in keys:
 			values[key.removesuffix(eee)]=values.pop(key)
@@ -72,23 +62,19 @@ class animagui:
 					lora_weights.append(float(values["w"+str(i+1)]))
 				except:
 					lora_weights.append(1.0)
-				win["lora"+str(i+1)+eee].update(str(loras[-1]))
 				values["lora"+str(i+1)]=str(loras[-1])
-				win["w"+str(i+1)+eee].update(str(lora_weights[-1]))
 				values["w"+str(i+1)]=str(lora_weights[-1])
 		
 		try:
 			n=int(values["n"])
 		except:
 			n=10
-		win["n"+eee].update(str(n))
 		values["n"]=str(n)
 
 		try:
 			gs=float(values["cf"])
 		except:
 			gs=4
-		win["cf"+eee].update(str(gs))
 		values["cf"]=str(gs)
 
 		try:
@@ -96,7 +82,6 @@ class animagui:
 		except:
 			step=32
 		values["st"]=str(step)
-		win["st"+eee].update(str(step))
 
 		try:
 			x=int(values["x"])
@@ -107,9 +92,7 @@ class animagui:
 		except:
 			y=1024
 		values["x"]=str(x)
-		win["x"+eee].update(str(x))
 		values["y"]=str(y)
-		win["y"+eee].update(str(y))
 		
 		if "," in values["se"]:
 			seed=values["se"].split(",")
@@ -122,11 +105,8 @@ class animagui:
 			step2=16
 			up=1.5
 			values["ds"]=""
-			win["ds"+eee].update("")
 			values["hu"]=""
-			win["hu"+eee].update("")
 			values["hs"]=""
-			win["hs"+eee].update("")
 		else:
 			mode=1
 			try:
@@ -134,19 +114,16 @@ class animagui:
 			except:
 				ss=0.4
 			values["ds"]=str(ss)
-			win["ds"+eee].update(str(ss))
 			try:
 				up=float(values["hu"])
 			except:
 				up=1.5
 			values["hu"]=str(up)
-			win["hu"+eee].update(str(up))
 			try:
 				step2=int(values["hs"])
 			except:
 				step2=16
 			values["hs"]=str(step2)
-			win["hs"+eee].update(str(step2))
 
 		try:
 			with open(home_dir+"/token.json","r") as f:
@@ -159,90 +136,77 @@ class animagui:
 			shift=float(values["shift"])
 		except:
 			shift=3.0
-		win["shift"+eee].update(str(shift))
 		values["shift"]=str(shift)
 		
 		try:
 			clip_skip=int(values["clip_skip"])
 		except:
 			clip_skip=1
-		win["clip_skip"+eee].update(str(clip_skip))
 		values["clip_skip"]=str(clip_skip)
 		
-		params={
-		"loras":loras,
-		"lora_weights":lora_weights,
-		"prompt":values["pr"],
-		"n_prompt":values["ne"],
-		"pic_number":n,
-		"gs":gs,
-		"step":step,
-		"sample":values["sa"],
-		"sgm":values["sc"],
-		"seed":seed,
-		"out_folder":values["out"],
-		"base_safe":values["input"],
-		"url":[],
-		"dtype":values["dtype"],
-		"x":x,
-		"y":y,
-		"mode":mode,
-		"up":up,
-		"Interpolation":values["hum"],
-		"step2":step2,
-		"ss":ss,
-		"token":token,
-		"shift":shift,
-		"clip_skip":clip_skip,
-		}
-		gpu_num=int(values["gpu_number"])
-		if gpu_num==1:
-			params["device"]=get_dev()
-		else:
-			params["device"]=None
-		f=open(cache_dir+"/params.json","w")
-		json.dump(params,f,indent=2)
-		f.close()
+		try:
+			gpu_num=int(values["gpu_number"])
+		except:
+			gpu_num=1
+		values["gpu_number"]=str(gpu_num)
+		
+		try:
+			for i in range(4):
+				win["lora"+str(i+1)+eee].update(values["lora"+str(i+1)])
+				win["w"+str(i+1)+eee].update(values["w"+str(i+1)])
+			win["n"+eee].update(values["n"])
+			win["cf"+eee].update(values["cf"])
+			win["st"+eee].update(values["st"])
+			win["x"+eee].update(values["x"])
+			win["y"+eee].update(values["y"])
+			win["ds"+eee].update(values["ds"])
+			win["hu"+eee].update(values["hu"])
+			win["hs"+eee].update(values["hs"])
+			win["shift"+eee].update(values["shift"])
+			win["clip_skip"+eee].update(values["clip_skip"])
+			win["gpu_number"+eee].update(values["gpu_number"])
+		except:
+			pass
 		self.savevalues(values,values["out"]+"_params.json")
+			
+		mokuani2(
+			loras=loras,
+			lora_weights=lora_weights,
+			prompt = values["pr"],
+			n_prompt = values["ne"],
+			pic_number=n,
+			gs=gs,
+			step=step,
+			sample=values["sa"],
+			sgm=values["sc"],
+			seed=seed,
+			out_folder=values["out"],
+			base_safe=values["input"],
+			url=[],
+			dtype=values["dtype"],
+			x=x,
+			y=y,
+			mode=mode,
+			up=up,
+			Interpolation=values["hum"],
+			step2=step2,
+			ss=ss,
+			token=token,
+			gpu_num=gpu_num,
+			shift=shift,
+			clip_skip=clip_skip,
+			gui=True,
+		)
 
-		path=__file__.replace("\\","/")
-		path1=path.replace("gui/animagui.py","run/anima_run.py")
-		if gpu_num==1:
-			args=[sys.executable,path1]
-			path2=cache_dir+"/process_params.yaml"
-			res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env=os.environ.copy())
-			for ind,line in enumerate(res.stdout):
-				line=line.rstrip()
-				if ind!=0:
-					if line.endswith("]"):
-						line="\r"+line
-					else:
-						line="\n"+line
-				print(line,end="")
-			print("\n",end="")
-		else:
-			path2=mk_yaml(gpu_num)
-			parser = launch_command_parser()
-			args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-			try:
-				launch_command(args)
-			except Exception as e:
-				print(e)
-
-		if os.path.exists(cache_dir+"/params.json"):
-			os.remove(cache_dir+"/params.json")
-		if os.path.exists(path2):
-			os.remove(path2)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			os.remove(cache_dir+"/stop_thread")
-		end=round(time.time())
-		process_min=int((end-start)/60)
-		process_sec=end-start-60*process_min
-		print(str(process_min)+"min"+str(process_sec)+"sec")
-		win.set_icon(pngbase64=green_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=False)
+		try:
+			win.set_icon(pngbase64=green_icon)
+			for k in win.key_dict:
+				if k.startswith("RUN"):
+					win[k].Update(disabled=False)
+		except:
+			pass
 
 	def setvalues(self):
 		iv=self.default_values
@@ -363,8 +327,8 @@ class animagui:
 			[sg.Column(col1),sg.Column(col2)],
 			[sg.Column(col3),sg.Column(col4)],
 			[
-				sg.Text("dtype"), sg.Combo(default_value=iv["dtype"],values=["f32","f16","bf16"],key="dtype"+eee),
-				sg.Text("gpu number"), sg.Input("1",key="gpu_number"+eee,right_click_menu=grp_rclick_menu["gpu_number"+eee], size=(10, 1))
+				sg.Text("dtype"), sg.Combo(default_value=iv["dtype"],values=["fp32","fp16","bf16"],key="dtype"+eee),
+				sg.Text("gpu number"), sg.Input(iv["gpu_number"],key="gpu_number"+eee,right_click_menu=grp_rclick_menu["gpu_number"+eee], size=(10, 1))
 			],
 			[
 				sg.Text("output folder"),
@@ -381,7 +345,7 @@ class animagui:
 			return self,True
 		elif event=="RUN"+eee:
 			if values["input"+eee]!="" and values["out"+eee]!="":
-				self.thread1 = threading.Thread(target=self.mokuani2,args=(values,window))
+				self.thread1 = threading.Thread(target=self.run,args=(values,window))
 				self.thread1.start()
 		elif event=="hum"+eee:
 			if values["hum"+eee]=="select file":

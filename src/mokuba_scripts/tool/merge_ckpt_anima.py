@@ -28,14 +28,14 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 				win[k1].Update(disabled=True)
 		
 	if not(out_path.endswith(".safetensors")):
-		if win==None:
-			print("the output path is needed to be a safetensors file.")
-		else:
+		try:
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
 			win["info"+eee].update("the output path is needed to be a safetensors file.")
+		except:
+			print("the output path is needed to be a safetensors file.")
 		return
 
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
@@ -47,25 +47,25 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 			path=safe_folder+path+".safetensors"
 			ckpts[ind]=path
 			if token=="":
-				if win==None:
-					print("civitai token doesn't input.")
-				else:
+				try:
 					win["info"+eee].update("civitai token doesn't input.")
 					win.set_icon(pngbase64=green_icon)
 					for k1 in win.key_dict:
 						if k1.startswith("RUN"):
 							win[k1].Update(disabled=False)
+				except:
+					print("civitai token doesn't input.")
 				return
 			dlc(ver_id,path,token)
 		if not(os.path.exists(path)):
-			if win==None:
-				print(path+" does not exist.")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update(path+" does not exist.")
+			except:
+				print(path+" does not exist.")
 			return
 
 	if not(mode in ["normal","tensor1","tensor2"]):
@@ -80,80 +80,80 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 	else:
 		ff=(True,True,False,False)
 
-	if win!=None:
+	try:
 		win["info"+eee].update("loading "+os.path.basename(ckpts[0]))
-	else:
+	except:
 		print("loading "+os.path.basename(ckpts[0]))
 	if ckpts[0].endswith(".safetensors"):
 		try:
 			sd10,sd11,sd12,sd13,n1=safe2diff(path=ckpts[0],trans=ff[0],teco=ff[1],teen=ff[2],vae=ff[3])
 		except:
-			if win==None:
-				print("I couldn't load "+os.path.basename(ckpts[0])+".")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("I couldn't load "+os.path.basename(ckpts[0])+".")
+			except:
+				print("I couldn't load "+os.path.basename(ckpts[0])+".")
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 	else:
 		try:
 			sd10,sd11,sd12,sd13,n1=folder2diff(path=ckpts[0],trans=ff[0],teco=ff[1],teen=ff[2],vae=ff[3])
 		except:
-			if win==None:
-				print("I couldn't load "+ckpts[0].replace("\\","/").split("/")[-1]+".")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("I couldn't load "+ckpts[0].replace("\\","/").split("/")[-1]+".")
+			except:
+				print("I couldn't load "+ckpts[0].replace("\\","/").split("/")[-1]+".")
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 
-	if win!=None:
+	try:
 		win["info"+eee].update("loading "+os.path.basename(ckpts[1]))
-	else:
+	except:
 		print("loading "+os.path.basename(ckpts[1]))
 	if ckpts[1].endswith(".safetensors"):
 		try:
 			sd20,sd21,sd22,sd23,n2=safe2diff(path=ckpts[1],trans=ff[0],teco=ff[1],teen=ff[2],vae=ff[3])
 		except:
-			if win==None:
-				print("I couldn't load "+os.path.basename(ckpts[1])+".")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("I couldn't load "+os.path.basename(ckpts[1])+".")
+			except:
+				print("I couldn't load "+os.path.basename(ckpts[1])+".")
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 	else:
 		try:
 			sd20,sd21,sd22,sd23,n2=folder2diff(path=ckpts[1],trans=ff[0],teco=ff[1],teen=ff[2],vae=ff[3])
 		except:
-			if win==None:
-				print("I couldn't load "+ckpts[1].replace("\\","/").split("/")[-1]+".")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("I couldn't load "+ckpts[1].replace("\\","/").split("/")[-1]+".")
+			except:
+				print("I couldn't load "+ckpts[1].replace("\\","/").split("/")[-1]+".")
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 	if n1!=n2:
-		if win==None:
-			print("The ckpts are models of different types.")
-		else:
+		try:
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
 			win["info"+eee].update("The ckpts are models of different types.")
+		except:
+			print("The ckpts are models of different types.")
 		shutil.rmtree(cache_dir+"/safe_temp")
 		return
 
@@ -169,9 +169,12 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 
 	for k in keys0:
 		key_count=key_count+1
-		if win!=None:
-			win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
-		else:
+		try:
+			if win!=None:
+				win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
+			else:
+				print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
+		except:
 			print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
 
 		out_dict={}
@@ -179,14 +182,14 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 			t1=sd10.pop(k).to(torch.float32)
 			t2=sd20.pop(k).to(torch.float32)
 		except:
-			if win==None:
-				print("Unsupported Anima checkpoint key: "+k)
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
+			except:
+				print("Unsupported Anima checkpoint key: "+k)
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 
@@ -249,9 +252,12 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 
 	for k in keys1:
 		key_count=key_count+1
-		if win!=None:
-			win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
-		else:
+		try:
+			if win!=None:
+				win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
+			else:
+				print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
+		except:
 			print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
 
 		out_dict={}
@@ -259,14 +265,14 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 			t1=sd11.pop(k).to(torch.float32)
 			t2=sd21.pop(k).to(torch.float32)
 		except:
-			if win==None:
-				print("Unsupported Anima checkpoint key: "+k)
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
+			except:
+				print("Unsupported Anima checkpoint key: "+k)
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 
@@ -324,9 +330,12 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 
 	for k in keys2:
 		key_count=key_count+1
-		if win!=None:
-			win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
-		else:
+		try:
+			if win!=None:
+				win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
+			else:
+				print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
+		except:
 			print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
 
 		out_dict={}
@@ -334,14 +343,14 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 			t1=sd12.pop(k).to(torch.float32)
 			t2=sd22.pop(k).to(torch.float32)
 		except:
-			if win==None:
-				print("Unsupported Anima checkpoint key: "+k)
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
+			except:
+				print("Unsupported Anima checkpoint key: "+k)
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 
@@ -399,9 +408,12 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 
 	for k in keys3:
 		key_count=key_count+1
-		if win!=None:
-			win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
-		else:
+		try:
+			if win!=None:
+				win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
+			else:
+				print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
+		except:
 			print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
 
 		out_dict={}
@@ -409,14 +421,15 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 			t1=sd13.pop(k).to(torch.float32)
 			t2=sd23.pop(k).to(torch.float32)
 		except:
-			if win==None:
-				print("Unsupported Anima checkpoint key: "+k)
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update("Unsupported Anima checkpoint key: "+k)
+			except:
+				print("")
+				print("Unsupported Anima checkpoint key: "+k)
 			shutil.rmtree(cache_dir+"/safe_temp")
 			return
 
@@ -476,13 +489,11 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 	del sd13,sd23
 	flush()
 
-	if win==None:
-		print("")
-
-	if win==None:
-		print("making output")
-	else:
+	try:
 		win["info"+eee].update("making output")
+	except:
+		print("")
+		print("making output")
 
 	save_safe(data_dict,out_path,cache_dir+"/safe_temp")
 		
@@ -494,11 +505,12 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,win=None,token=""):
 	f.write("weight : "+str(ws)+"\n")
 	f.close()
 
-	if win==None:
-		print(out_path)
-	else:
+	
+	try:
 		win.set_icon(pngbase64=green_icon)
 		for k1 in win.key_dict:
 			if k1.startswith("RUN"):
 				win[k1].Update(disabled=False)
 		win["info"+eee].update("fin")
+	except:
+		print(out_path)

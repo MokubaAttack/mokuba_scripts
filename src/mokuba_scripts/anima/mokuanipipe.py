@@ -1,3 +1,5 @@
+import functools
+print = functools.partial(print, flush=True)
 from diffusers import (
 	AnimaModularPipeline,
 	FlowMatchLCMScheduler,
@@ -23,6 +25,7 @@ from .. import (
 	home_dir,
 	cache_dir
 )
+from ..common.func import log_time
 
 txt2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","shift","cl"]
 img2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","ds","shift","cl"]
@@ -103,7 +106,7 @@ class mokuanipipe:
 			for k,p in self.pipe.vae.named_parameters():
 				p.data=vae_sd.pop(k).to(dev).to(torch_dtype)
 		del vae_sd
-		print(path+" is loaded.")
+		print(log_time()+"ckpt : "+path+" ok")
 		flush()
 
 	def from_folder(self,path,torch_dtype=torch.float,device="cpu"):
@@ -160,7 +163,7 @@ class mokuanipipe:
 				p.data=vae_sd.pop(k).to(dev).to(torch_dtype)
 		del vae_sd
 		
-		print(path+" is loaded.")
+		print(log_time()+"ckpt : "+path+" ok")
 		flush()
 
 	def set_scheduler(self,sample,sgm):
@@ -200,7 +203,7 @@ class mokuanipipe:
 		transformer_sd,text_conditioner_sd,text_encoder_sd=lyco2anima(path) 
 
 		if transformer_sd=={} and text_encoder_sd=={} and text_conditioner_sd=={}:
-			raise RuntimeWarning(path+" isn't supported.")
+			raise RuntimeWarning(log_time()+path+" isn't supported.")
 		if transformer_sd!={} and trans:
 			wrapper, _ = create_lycoris_from_weights(multiplier=1.0,file="dummy.safetensors",module=self.pipe.transformer, weights_sd=transformer_sd)
 			wrapper.merge_to(weight=weight)
@@ -219,15 +222,14 @@ class mokuanipipe:
 			del wrapper
 		del text_conditioner_sd
 		flush()
-		print(path+" is loaded.")
+		print(log_time()+"lora : "+path+" - "+str(weight)+" ok")
 
 	def make_upscaler(self,path="BILINEAR",dev="cpu"):
 		self.upscaler=mokuup(path,dev)
 		self.moku_meta["hum"],self.moku_meta["up"]=self.upscaler.get_method()
+		print(log_time()+"upscaler : "+path+" ok")
 
 	def upscale(self,img,x,y):
-		if self.upscaler==None:
-			raise RuntimeWarning("You must make a upscaler.")
 		self.moku_meta["hu"]=str(x/img.width)
 		out_img=self.upscaler.run(img,x,y)
 		return out_img

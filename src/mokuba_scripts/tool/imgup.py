@@ -37,16 +37,20 @@ def up_func(path,up_path,win=None):
 		else:
 			out_path=path.replace(".png","_x"+str(s)+".png")
 			img.save(out_path, "PNG")
-		if win!=None:
+		try:
 			win["info"+eee].update("fin")
 			win.set_icon(pngbase64=green_icon)
 			for k in win.key_dict:
 				if k.startswith("RUN"):
 					win[k].update(disabled=False)
+		except:
+			pass
 	except:
-		if win!=None:
+		try:
 			win["info"+eee].update("error")
 			win.set_icon(pngbase64=green_icon)
 			for k in win.key_dict:
 				if k.startswith("RUN"):
 					win[k].update(disabled=False)
+		except:
+			pass

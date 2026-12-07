@@ -1,4 +1,4 @@
-from mokuba_scripts.notebook.workflow import mokusdxl
+from mokuba_scripts.common.workflow import mokusdxl
 import json
 from mokuba_scripts import cache_dir
 
@@ -43,3 +43,5 @@ if __name__ == "__main__":
 		qn_prompt=sd["qn_prompt"],
 		device=sd["device"],
 	)
+
+	print("end_mokuba_scripts")

@@ -50,9 +50,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	url = [],
 	#dropbox infomation [ App key, App secret, Refresh_token]
 	#If you input it, images are sent to dropbox.
-	dtype = "f32",
+	dtype = "fp32",
 	#calculation accuracy
-	#f32, f16, bf16
+	#fp32, fp16, bf16
 	x = 1024,
 	#width of output image
 	y = 1024,
@@ -116,9 +116,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	url = [],
 	#dropbox infomation [ App key, App secret, Refresh_token]
 	#If you input it, images are sent to dropbox.
-	dtype = "f32",
+	dtype = "fp32",
 	#calculation accuracy
-	#f32, f16, bf16
+	#fp32, fp16, bf16
 	x = 1024,
 	#width of output image
 	y = 1024,
@@ -204,9 +204,9 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	url = [],
 	#dropbox infomation [ App key, App secret, Refresh_token]
 	#If you input it, images are sent to dropbox.
-	dtype = "f32",
+	dtype = "fp32",
 	#calculation accuracy
-	#f32, f16, bf16
+	#fp32, fp16, bf16
 	x = 1024,
 	#width of output image
 	y = 1024,

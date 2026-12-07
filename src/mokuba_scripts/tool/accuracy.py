@@ -37,20 +37,20 @@ def change_func(path,t,win=None):
 			sd[k]=w.to(a)
 		out_path=path.replace(".safetensors","_"+t+".safetensors")
 		save_file(sd,out_path)
-		if win!=None:
+		try:
 			win["info"+eee].update("fin")
 			win.set_icon(pngbase64=green_icon)
 			for k in win.key_dict:
 				if k.startswith("RUN"):
 					win[k].Update(disabled=False)
-		else:
+		except:
 			print("fin")
 	except:
-		if win!=None:
+		try:
 			win["info"+eee].update("error")
 			win.set_icon(pngbase64=green_icon)
 			for k in win.key_dict:
 				if k.startswith("RUN"):
 					win[k].Update(disabled=False)
-		else:
+		except:
 			print("error")

@@ -4,7 +4,9 @@ import json
 import FreeSimpleGUI as sg
 
 home_dir=os.environ.get('LOCALAPPDATA',os.path.expanduser("~"))+"/mokuba_config"
+home_dir=home_dir.replace("\\","/")
 cache_dir=tempfile.gettempdir()+"/mokuba_cache"
+cache_dir=cache_dir.replace("\\","/")
 
 os.environ["HF_HOME"]=cache_dir
 if not(os.path.exists(cache_dir)):
@@ -29,7 +31,7 @@ from .common.discord import (
 	up_drop,
 	down_drop
 )
-from .notebook.run import (
+from .tool.run import (
 	mokuani2,
 	mokusd2,
 	mokusdxl2

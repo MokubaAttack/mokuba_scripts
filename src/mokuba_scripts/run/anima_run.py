@@ -1,4 +1,4 @@
-from mokuba_scripts.notebook.workflow import mokuani
+from mokuba_scripts.common.workflow import mokuani
 import json
 from mokuba_scripts import cache_dir
 
@@ -34,3 +34,5 @@ if __name__ == "__main__":
 		clip_skip=sd["clip_skip"],
 		device=sd["device"],
 	)
+
+	print("end_mokuba_scripts")

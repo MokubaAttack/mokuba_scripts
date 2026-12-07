@@ -1,3 +1,5 @@
+import functools
+print = functools.partial(print, flush=True)
 import torch
 import os
 import math
@@ -16,14 +18,18 @@ from ..sd.mokusdpipe import (
 	mokusdpipe,
 	check_control_sd
 )
-from ..common.discord import up_drop
-from ..common.flush import flush
-from ..common.metadata import plus_meta
-from ..common.seed import make_seed
-from ..common.dl import dlc
+from .discord import up_drop
+from .flush import flush
+from .metadata import plus_meta
+from .seed import make_seed
+from .dl import dlc
 from .. import (
 	home_dir,
 	cache_dir
+)
+from .func import (
+	log_time,
+	str_to_dtype
 )
 
 def mokuani(
@@ -40,7 +46,7 @@ def mokuani(
 	out_folder="data",
 	base_safe="base.safetensors",
 	url="",
-	dtype="f32",
+	dtype="fp32",
 	x=1024,
 	y=1024,
 	mode=0,
@@ -58,12 +64,7 @@ def mokuani(
 	if len(url)!=3:
 		url=[]
 
-	if dtype=="bf16":
-		dtype=torch.bfloat16
-	elif dtype=="f16":
-		dtype=torch.float16
-	else:
-		dtype=torch.float32
+	dtype=str_to_dtype(dtype)
 
 	if device==None:
 		distributed_state = PartialState()
@@ -87,7 +88,7 @@ def mokuani(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			dlc(ver_id,base_safe,token)
@@ -98,7 +99,7 @@ def mokuani(
 		return
 
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
+		raise RuntimeWarning(log_time()+"the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -108,7 +109,7 @@ def mokuani(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				dlc(ver_id,line,token)
@@ -143,7 +144,7 @@ def mokuani(
 
 	imgs=[]
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"txt2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.txt2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -189,6 +190,7 @@ def mokuani(
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
+		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -198,7 +200,7 @@ def mokuani(
 	pipe.delete_upscaler()
 
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"img2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.img2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -250,7 +252,7 @@ def mokusdxl(
 	out_folder="data",
 	base_safe="base.safetensors",
 	url="",
-	dtype="f32",
+	dtype="fp32",
 	x=1024,
 	y=1024,
 	mode=0,
@@ -277,12 +279,7 @@ def mokusdxl(
 	if len(url)!=3:
 		url=[]
 
-	if dtype=="bf16":
-		dtype=torch.bfloat16
-	elif dtype=="f16":
-		dtype=torch.float16
-	else:
-		dtype=torch.float32
+	dtype=str_to_dtype(dtype)
 
 	if device==None:
 		distributed_state = PartialState()
@@ -306,7 +303,7 @@ def mokusdxl(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			dlc(ver_id,base_safe,token)
@@ -323,7 +320,7 @@ def mokusdxl(
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
 		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
 			dlc(ver_id,vae_safe,token)
@@ -334,7 +331,7 @@ def mokusdxl(
 		return
 
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
+		raise RuntimeWarning(log_time()+"the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -344,7 +341,7 @@ def mokusdxl(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				dlc(ver_id,line,token)
@@ -363,7 +360,7 @@ def mokusdxl(
 			pos_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
@@ -382,7 +379,7 @@ def mokusdxl(
 			neg_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
@@ -435,7 +432,7 @@ def mokusdxl(
 
 	imgs=[]
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"txt2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.txt2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -480,6 +477,7 @@ def mokusdxl(
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
+		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -489,7 +487,7 @@ def mokusdxl(
 	pipe.delete_upscaler()
 
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"img2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.img2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -539,6 +537,7 @@ def mokusdxl(
 		x=round(x*up2/64)*64
 		y=round(y*up2/64)*64
 	for i,img in enumerate(imgs):
+		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -546,9 +545,12 @@ def mokusdxl(
 				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
+	
+	if ccs!=0:
+		pipe.load_cont()
 
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"tileup : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.tileup(
 			prompt=qprompt,
 			n_prompt=qn_prompt,
@@ -599,7 +601,7 @@ def mokusd(
 	out_folder="data",
 	base_safe="base.safetensors",
 	url="",
-	dtype="f32",
+	dtype="fp32",
 	x=1024,
 	y=1024,
 	mode=0,
@@ -626,12 +628,7 @@ def mokusd(
 	if len(url)!=3:
 		url=[]
 
-	if dtype=="bf16":
-		dtype=torch.bfloat16
-	elif dtype=="f16":
-		dtype=torch.float16
-	else:
-		dtype=torch.float32
+	dtype=str_to_dtype(dtype)
 
 	if device==None:
 		distributed_state = PartialState()
@@ -655,7 +652,7 @@ def mokusd(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			dlc(ver_id,base_safe,token)
@@ -672,7 +669,7 @@ def mokusd(
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
 		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
 			dlc(ver_id,vae_safe,token)
@@ -683,7 +680,7 @@ def mokusd(
 		return
 	
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
+		raise RuntimeWarning(log_time()+"the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -693,7 +690,7 @@ def mokusd(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				dlc(ver_id,line,token)
@@ -712,7 +709,7 @@ def mokusd(
 			pos_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
@@ -731,7 +728,7 @@ def mokusd(
 			neg_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				dlc(ver_id,line,token)
@@ -784,7 +781,7 @@ def mokusd(
 
 	imgs=[]
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"txt2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.txt2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -829,6 +826,7 @@ def mokusd(
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
+		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -838,7 +836,7 @@ def mokusd(
 	pipe.delete_upscaler()
 
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"img2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.img2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -888,6 +886,7 @@ def mokusd(
 		x=round(x*up2/64)*64
 		y=round(y*up2/64)*64
 	for i,img in enumerate(imgs):
+		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -895,9 +894,12 @@ def mokusd(
 				distributed_state.destroy_process_group()
 			return
 	pipe.delete_upscaler()
+	
+	if ccs!=0:
+		pipe.load_cont()
 
 	for i,s in enumerate(seed):
-		print(str(count*i+process_ind)+"_"+str(s))
+		print(log_time()+"tileup : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.tileup(
 			prompt=qprompt,
 			n_prompt=qn_prompt,

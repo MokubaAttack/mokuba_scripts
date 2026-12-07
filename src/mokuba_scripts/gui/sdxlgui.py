@@ -2,18 +2,8 @@ import FreeSimpleGUI as sg
 import json
 import os
 import threading
-from accelerate.commands.launch import (
-	launch_command_parser,
-	launch_command
-)
-import time
-import subprocess
-import sys
 
-from ..common.yaml import (
-	mk_yaml,
-	get_dev
-)
+from ..tool.run import mokusdxl2
 from ..common.icon import (
 	green_icon,
 	red_icon
@@ -56,13 +46,13 @@ class sdxlgui:
 		"ts":"20",
 		"ccs":"1.0",
 		"lowmem":True,
+		"gpu_number":"1",
 	}
 	default_json=home_dir+"/sdxl_default.json"
 
-	def mokusdxl2(
+	def run(
 		self,values,win,
 	):
-		start=time.time()
 		keys=list(values)
 		for key in keys:
 			values[key.removesuffix(eee)]=values.pop(key)
@@ -80,9 +70,7 @@ class sdxlgui:
 					lora_weights.append(float(values["w"+str(i+1)]))
 				except:
 					lora_weights.append(1.0)
-				win["lora"+str(i+1)+eee].update(str(loras[-1]))
 				values["lora"+str(i+1)]=str(loras[-1])
-				win["w"+str(i+1)+eee].update(str(lora_weights[-1]))
 				values["w"+str(i+1)]=str(lora_weights[-1])
 
 		pos_emb=[]
@@ -90,25 +78,21 @@ class sdxlgui:
 		for i in range(3):
 			if values["p"+str(i+1)]!="":
 				pos_emb.append(values["p"+str(i+1)])
-				win["p"+str(i+1)+eee].update(str(pos_emb[-1]))
 				values["p"+str(i+1)]=str(pos_emb[-1])
 			if values["n"+str(i+1)]!="":
 				neg_emb.append(values["n"+str(i+1)])
-				win["n"+str(i+1)+eee].update(str(neg_emb[-1]))
 				values["n"+str(i+1)]=str(neg_emb[-1])
 	
 		try:
 			n=int(values["n"])
 		except:
 			n=10
-		win["n"].update(str(n))
 		values["n"]=str(n)
 
 		try:
 			gs=float(values["cf"])
 		except:
 			gs=4
-		win["cf"+eee].update(str(gs))
 		values["cf"]=str(gs)
 
 		try:
@@ -116,14 +100,12 @@ class sdxlgui:
 		except:
 			step=32
 		values["st"]=str(step)
-		win["st"+eee].update(str(step))
 
 		try:
 			cs=int(values["cl"])
 		except:
 			cs=2
 		values["cl"]=str(cs)
-		win["cl"+eee].update(str(cs))
 
 		try:
 			x=int(values["x"])
@@ -134,9 +116,7 @@ class sdxlgui:
 		except:
 			y=1024
 		values["x"]=str(x)
-		win["x"+eee].update(str(x))
 		values["y"]=str(y)
-		win["y"+eee].update(str(y))
 		
 		if "," in values["se"]:
 			seed=values["se"].split(",")
@@ -150,37 +130,31 @@ class sdxlgui:
 			except:
 				step2=15
 			values["hs"]=str(step2)
-			win["hs"+eee].update(str(step2))
 			try:
 				up=float(values["hu"])
 			except:
 				up=1.5
 			values["hu"]=str(up)
-			win["hu"+eee].update(str(up))
 			try:
 				ss=float(values["ds"])
 			except:
 				ss=0.4
 			values["ds"]=str(ss)
-			win["ds"+eee].update(str(ss))
 			try:
 				up2=float(values["tu"])
 			except:
 				up2=1.33
 			values["tu"]=str(up2)
-			win["tu"+eee].update(str(up2))
 			try:
 				ccs=float(values["ccs"])
 			except:
 				ccs=1.0
 			values["ccs"]=str(ccs)
-			win["ccs"+eee].update(str(ccs))
 			try:
 				step3=int(values["ts"])
 			except:
 				step3=20
 			values["ts"]=str(step3)
-			win["ts"+eee].update(str(step3))
 		elif values["ds"]!="" and values["hs"]!="" and values["hu"]!="":
 			mode=1
 			ccs=1.0
@@ -191,25 +165,19 @@ class sdxlgui:
 			except:
 				step2=15
 			values["hs"]=str(step2)
-			win["hs"+eee].update(str(step2))
 			try:
 				up=float(values["hu"])
 			except:
 				up=1.5
 			values["hu"]=str(up)
-			win["hu"+eee].update(str(up))
 			try:
 				ss=float(values["ds"])
 			except:
 				ss=0.4
 			values["ds"]=str(ss)
-			win["ds"+eee].update(str(ss))
 			values["tu"]=""
-			win["tu"+eee].update("")
 			values["ts"]=""
-			win["ts"+eee].update("")
 			values["ccs"]=""
-			win["ccs"+eee].update("")
 		else:
 			mode=0
 			ss=0.4
@@ -219,17 +187,11 @@ class sdxlgui:
 			up2=1.33
 			step3=20
 			values["ds"]=""
-			win["ds"+eee].update("")
 			values["hu"]=""
-			win["hu"+eee].update("")
 			values["hs"]=""
-			win["hs"+eee].update("")
 			values["tu"]=""
-			win["tu"+eee].update("")
 			values["ts"]=""
-			win["ts"+eee].update("")
 			values["ccs"]=""
-			win["ccs"+eee].update("")
 
 		try:
 			with open(home_dir+"/token.json","r") as f:
@@ -237,90 +199,84 @@ class sdxlgui:
 			token=d["civitai_token"]
 		except:
 			token=""
-		
-		params={
-		"loras":loras,
-		"lora_weights":lora_weights,
-		"prompt":values["pr"],
-		"n_prompt":values["ne"],
-		"pic_number":n,
-		"gs":gs,
-		"step":step,
-		"sample":values["sa"],
-		"sgm":values["sc"],
-		"seed":seed,
-		"out_folder":values["out"],
-		"base_safe":values["input"],
-		"url":[],
-		"dtype":values["dtype"],
-		"x":x,
-		"y":y,
-		"mode":mode,
-		"up":up,
-		"Interpolation":values["hum"],
-		"step2":step2,
-		"ss":ss,
-		"token":token,
-		"pos_emb":pos_emb,
-		"neg_emb":neg_emb,
-		"vae_safe":values["vae"],
-		"step3":step3,
-		"up2":up2,
-		"ccs":ccs,
-		"gpulowmem":values["lowmem"],
-		"freezeunet":values["lowmem"],
-		"cs":cs,
-		"qprompt":"masterpiece, best quality, ultra detailed",
-		"qn_prompt":"worst quality, low quality, normal quality",
-		}
-		gpu_num=int(values["gpu_number"])
-		if gpu_num==1:
-			params["device"]=get_dev()
-		else:
-			params["device"]=None
-		f=open(cache_dir+"/params.json","w")
-		json.dump(params,f,indent=2)
-		f.close()
+			
+		try:
+			gpu_num=int(values["gpu_number"])
+		except:
+			gpu_num=1
+		values["gpu_number"]=str(gpu_num)
+			
+		try:
+			for i in range(4):
+				win["lora"+str(i+1)+eee].update(values["lora"+str(i+1)])
+				win["w"+str(i+1)+eee].update(values["w"+str(i+1)])
+			for i in range(3):
+				win["p"+str(i+1)+eee].update(values["p"+str(i+1)])
+				win["n"+str(i+1)+eee].update(values["n"+str(i+1)])
+			win["n"+eee].update(values["n"])
+			win["cf"+eee].update(values["cf"])
+			win["st"+eee].update(values["st"])
+			win["x"+eee].update(values["x"])
+			win["y"+eee].update(values["y"])
+			win["ds"+eee].update(values["ds"])
+			win["hu"+eee].update(values["hu"])
+			win["hs"+eee].update(values["hs"])
+			win["cl"+eee].update(values["cl"])
+			win["tu"+eee].update(values["tu"])
+			win["ts"+eee].update(values["ts"])
+			win["ccs"+eee].update(values["css"])
+			win["gpu_number"+eee].update(values["gpu_number"])
+		except:
+			pass
 		self.savevalues(values,values["out"]+"_params.json")
-
-		path=__file__.replace("\\","/")
-		path1=path.replace("gui/sdxlgui.py","run/sdxl_run.py")
-		if gpu_num==1:
-			args=[sys.executable,path1]
-			path2=cache_dir+"/process_params.yaml"
-			res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env=os.environ.copy())
-			for ind,line in enumerate(res.stdout):
-				line=line.rstrip()
-				if ind!=0:
-					if line.endswith("]"):
-						line="\r"+line
-					else:
-						line="\n"+line
-				print(line,end="")
-			print("\n",end="")
-		else:
-			path2=mk_yaml(gpu_num)
-			parser = launch_command_parser()
-			args = parser.parse_args(["--config_file",path2,"--main_process_port","0",path1])
-			try:
-				launch_command(args)
-			except Exception as e:
-				print(e)
-
-		if os.path.exists(cache_dir+"/params.json"):
-			os.remove(cache_dir+"/params.json")
-		if os.path.exists(path2):
-			os.remove(path2)
+		
+		mokusdxl2(
+			loras=loras,
+			lora_weights=lora_weights,
+			prompt = values["pr"],
+			n_prompt = values["ne"],
+			pic_number=n,
+			gs=gs,
+			step=step,
+			sample=values["sa"],
+			sgm=values["sc"],
+			seed=seed,
+			out_folder=values["out"],
+			base_safe=values["input"],
+			url=[],
+			dtype=values["dtype"],
+			x=x,
+			y=y,
+			mode=mode,
+			up=up,
+			Interpolation=values["hum"],
+			step2=step2,
+			ss=ss,
+			pos_emb=pos_emb,
+			neg_emb=neg_emb,
+			vae_safe=values["vae"],
+			step3=step3,
+			up2=up2,
+			ccs=ccs,
+			gpulowmem=values["lowmem"],
+			freezeunet=values["lowmem"],
+			cs=cs,
+			qprompt="masterpiece, best quality, ultra detailed",
+			qn_prompt="worst quality, low quality, normal quality",
+			token=token,
+			gpu_num=gpu_num,
+			gui=True,
+		)
+		
 		if os.path.exists(cache_dir+"/stop_thread"):
 			os.remove(cache_dir+"/stop_thread")
-		end=time.time()
-		process_min=int(round(end-start)/60)
-		process_sec=round(end-start)-60*process_min
-		print(str(process_min)+"min"+str(process_sec)+"sec")
-		win.set_icon(pngbase64=green_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=False)
+		try:
+			win.set_icon(pngbase64=green_icon)
+			for k in win.key_dict:
+				if k.startswith("RUN"):
+					win[k].Update(disabled=False)
+		except:
+			pass
 
 	def setvalues(self):
 		iv=self.default_values
@@ -438,8 +394,8 @@ class sdxlgui:
 		]
 		col7=[
 			[
-				sg.Text("dtype"), sg.Combo(default_value=iv["dtype"],values=["f32","f16","bf16"],key="dtype"+eee),
-				sg.Text("gpu number"), sg.Input("1",key="gpu_number"+eee,right_click_menu=grp_rclick_menu["gpu_number"+eee], size=(10, 1)),
+				sg.Text("dtype"), sg.Combo(default_value=iv["dtype"],values=["fp32","fp16","bf16"],key="dtype"+eee),
+				sg.Text("gpu number"), sg.Input(iv["gpu_number"],key="gpu_number"+eee,right_click_menu=grp_rclick_menu["gpu_number"+eee], size=(10, 1)),
 				sg.Checkbox('gpu low memory', key='lowmem'+eee,default=iv["lowmem"])
 			],
 			[sg.Text("output folder")],
@@ -494,7 +450,7 @@ class sdxlgui:
 			return self,True
 		elif event=="RUN"+eee:
 			if values["input"+eee]!="" and values["out"+eee]!="":
-				self.thread1 = threading.Thread(target=self.mokusdxl2,args=(values,window))
+				self.thread1 = threading.Thread(target=self.run,args=(values,window))
 				self.thread1.start()
 		elif event=="hum"+eee:
 			if values["hum"+eee]=="select file":

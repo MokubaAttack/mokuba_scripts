@@ -1,3 +1,5 @@
+import functools
+print = functools.partial(print, flush=True)
 from diffusers import (
 	AutoencoderKL,
 	ControlNetModel,
@@ -41,6 +43,7 @@ from .. import (
 	home_dir,
 	cache_dir
 )
+from ..common.func import log_time
 
 sgm_use=[
 	"Euler","Euler a","DPM++ 2M","DPM++ 2M SDE","DPM++ SDE","DPM++","DPM2","DPM2 a","Heun","LMS","UniPC","DPM++ 3M SDE"
@@ -128,7 +131,7 @@ class mokusdpipe:
 			self.pipe=StableDiffusionPipeline.from_single_file(path,torch_dtype=torch_dtype)
 		
 		self.pipe.to(dev)
-		print(path+" is loaded.")
+		print(log_time()+"ckpt : "+path+" ok")
 		
 		self.dtype=torch_dtype
 		self.dev=dev
@@ -136,7 +139,7 @@ class mokusdpipe:
 		if os.path.exists(vae_path):
 			self.moku_meta["vae"]=get_id(vae_path)
 			self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=torch_dtype)
-			print(vae_path+" is loaded.")
+			print(log_time()+"vae : "+vae_path+" ok")
 
 	def from_folder(self,path,torch_dtype=torch.float,device="cpu",vae_path="vae.safetensors"):
 		self.moku_meta["ckpt"]=get_id(path)
@@ -153,7 +156,7 @@ class mokusdpipe:
 			self.pipe=StableDiffusionPipeline.from_pretrained(path,torch_dtype=torch_dtype)
 			
 		self.pipe.to(dev)
-		print(path+" is loaded.")
+		print(log_time()+"ckpt : "+path+" ok")
 		
 		self.dtype=torch_dtype
 		self.dev=device
@@ -161,7 +164,7 @@ class mokusdpipe:
 		if os.path.exists(vae_path):
 			self.moku_meta["vae"]=get_id(vae_path)
 			self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=torch_dtype)
-			print(vae_path+" is loaded.")
+			print(log_time()+"vae : "+vae_path+" ok")
 
 	def set_scheduler(self,sample,sgm):
 		self.moku_meta["sa"]=""
@@ -312,7 +315,7 @@ class mokusdpipe:
 		unet_sd,text_encoder_sd=lyco2sd(path)
 
 		if unet_sd=={} and text_encoder_sd=={}:
-			raise RuntimeWarning(path+" isn't supported.")
+			raise RuntimeWarning(log_time()+path+" isn't supported.")
 		if unet_sd!={} and unet:
 			wrapper, _ = create_lycoris_from_weights(multiplier=1.0,file="dummy.safetensors",module=self.pipe.unet, weights_sd=unet_sd)
 			wrapper.merge_to(weight=weight)
@@ -325,7 +328,7 @@ class mokusdpipe:
 			del wrapper
 		del text_encoder_sd
 		flush()
-		print(path+" is loaded.")
+		print(log_time()+"lora : "+path+" - "+str(weight)+" ok")
 
 	def load_pos_embed(self,path):
 		i,_=get_id(path,1)
@@ -335,7 +338,7 @@ class mokusdpipe:
 		self.pipe.load_textual_inversion(".", weight_name=path, token=key)
 
 		self.prompt_plus+=", "+key
-		print(path+" is loaded.")
+		print(log_time()+"pos_embed : "+path+" ok")
 
 	def load_neg_embed(self,path):
 		i,_=get_id(path,1)
@@ -345,7 +348,7 @@ class mokusdpipe:
 		self.pipe.load_textual_inversion(".", weight_name=path, token=key)
 
 		self.n_prompt_plus+=", "+key
-		print(path+" is loaded.")
+		print(log_time()+"neg_embed : "+path+" ok")
 
 	def set_freeze_unet(self):
 		quantize(self.pipe.unet, weights=qfloat8)
@@ -361,10 +364,9 @@ class mokusdpipe:
 		self.upscaler=mokuup(path,dev)
 		self.moku_meta["hum"],self.moku_meta["up"]=self.upscaler.get_method()
 		self.moku_meta["tum"],self.moku_meta["up"]=self.upscaler.get_method()
+		print(log_time()+"upscaler : "+path+" ok")
 
 	def upscale(self,img,x,y):
-		if self.upscaler==None:
-			raise RuntimeWarning("You must make a upscaler.")
 		self.moku_meta["hu"]=str(x/img.width)
 		self.moku_meta["tu"]=str(x/img.width)
 		out_img=self.upscaler.run(img,x,y)
@@ -482,6 +484,10 @@ class mokusdpipe:
 				out_meta[k]=self.moku_meta.get(k,"")
 
 		return out_img,out_meta
+		
+	def load_cont(self):
+		self.controlnet = ControlNetModel.from_pretrained(home_dir+'/lllyasviel/control_v11f1e_sd15_tile',torch_dtype=self.dtype)
+		print(log_time()+"controlnet : lllyasviel/control_v11f1e_sd15_tile ok")
 
 	def tileup(
 		self,
@@ -500,8 +506,7 @@ class mokusdpipe:
 			self.moku_meta["ccs"]=""
 			self.moku_meta["cont"]=""
 		else:
-			controlnet = ControlNetModel.from_pretrained(home_dir+'/lllyasviel/control_v11f1e_sd15_tile',torch_dtype=self.dtype)
-			self.pipe=StableDiffusionControlNetImg2ImgPipeline.from_pipe(self.pipe,torch_dtype=self.dtype,controlnet=controlnet)
+			self.pipe=StableDiffusionControlNetImg2ImgPipeline.from_pipe(self.pipe,torch_dtype=self.dtype,controlnet=self.controlnet)
 			self.moku_meta["ccs"]=str(ccs)
 			self.moku_meta["cont"]=str(67566)
 		self.pipe.to(self.dev)

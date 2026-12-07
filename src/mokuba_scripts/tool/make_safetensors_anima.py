@@ -105,9 +105,9 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=None):
 			if k1.startswith("RUN"):
 				win[k1].Update(disabled=True)
 		
-	if win!=None:
+	try:
 		win["info"+eee].update("make pipe")
-	else:
+	except:
 		print("make pipe")
 		
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
@@ -117,36 +117,36 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=None):
 		ver_id=base_path
 		base_path=safe_folder+base_path+".safetensors"
 		if token=="":
-			if win==None:
-				print("civitai token doesn't input.")
-			else:
+			try:
 				win["info"+eee].update("civitai token doesn't input.")
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
+			except:
+				print("civitai token doesn't input.")
 			return
 		dlc(ver_id,base_path,token)
 	if not(os.path.exists(base_path)):
-		if win==None:
-			print(base_path+" does not exist.")
-		else:
+		try:
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
 			win["info"+eee].update(base_path+" does not exist.")
+		except:
+			print(base_path+" does not exist.")
 		return
 		
 	if len(loras) != len(ws):
-		if win==None:
-			print("number of models must be equal to number of ratios.")
-		else:
+		try:
 			win["info"+eee].update("number of models must be equal to number of ratios.")
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
+		except:
+			print("number of models must be equal to number of ratios.")
 		return
 	for i in range(len(loras)):
 		lora=str(loras[i])
@@ -156,25 +156,25 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=None):
 			lora=safe_folder+lora+".safetensors"
 			loras[i]=lora
 			if token=="":
-				if win==None:
-					print("civitai token doesn't input.")
-				else:
+				try:
 					win["info"+eee].update("civitai token doesn't input.")
 					win.set_icon(pngbase64=green_icon)
 					for k1 in win.key_dict:
 						if k1.startswith("RUN"):
 							win[k1].Update(disabled=False)
+				except:
+					print("civitai token doesn't input.")
 				return
 			dlc(ver_id,lora,token)
 		if not(os.path.exists(lora)):
-			if win==None:
-				print(lora+" does not exist.")
-			else:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update(lora+" does not exist.")
+			except:
+				print(lora+" does not exist.")
 			return
 	
 	try:
@@ -184,33 +184,33 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=None):
 		else:
 			pipe.from_folder(base_path)
 	except:
-		if win!=None:
+		try:
 			win.set_icon(pngbase64=green_icon)
 			for k1 in win.key_dict:
 				if k1.startswith("RUN"):
 					win[k1].Update(disabled=False)
 			win["info"+eee].update("Unsupported Anima checkpoint")
-		else:
+		except:
 			print("Unsupported Anima checkpoint")
 		return
 	flush()
 
-	if win!=None:
+	try:
 		win["info"+eee].update("merge lora")
-	else:
+	except:
 		print("merge lora")
 
 	for i in range(len(loras)):
 		try:
 			pipe.load_lycoris(path=loras[i],weight=ws[i])
 		except:
-			if win!=None:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k1 in win.key_dict:
 					if k1.startswith("RUN"):
 						win[k1].Update(disabled=False)
 				win["info"+eee].update(loras[i]+" isn't supported.")
-			else:
+			except:
 				print(loras[i]+" isn't supported.")
 			return
 	flush()
@@ -219,9 +219,9 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=None):
 		shutil.rmtree(cache_dir+"/safe_temp/")
 	os.mkdir(cache_dir+"/safe_temp/")
 
-	if win!=None:
+	try:
 		win["info"+eee].update("output ckpt file")
-	else:
+	except:
 		print("output ckpt file")
 	if base_path.endswith(".safetensors"):
 		transformer_sd,text_conditioner_sd,text_encoder_sd,vae_sd,_=safe2diff(path=base_path)
@@ -230,11 +230,11 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=None):
 	keys=zip_ckpt(pipe.pipe,transformer_sd,text_conditioner_sd,text_encoder_sd,vae_sd,ff)
 	save_safe(keys,out_path,cache_dir+"/safe_temp/")
 
-	if win!=None:
+	try:
 		win.set_icon(pngbase64=green_icon)
 		for k1 in win.key_dict:
 			if k1.startswith("RUN"):
 				win[k1].Update(disabled=False)
 		win["info"+eee].update("fin")
-	else:
+	except:
 		print("fin")

@@ -8,6 +8,7 @@ from ..common.icon import (
 	green_icon,
 	red_icon
 )
+from ..common.func import str_to_dtype
 
 choices=[
 	"fp32","fp16","bf16"
@@ -16,14 +17,6 @@ choices=[
 CLAMP_QUANTILE=0.99
 
 eee="_change_dim"
-
-def str_to_dtype(p):
-	if p == "bf16":
-		return torch.bfloat16
-	elif p == "fp16":
-		return torch.float16
-	else:
-		return torch.float
 
 def change_func(
 	path="",
@@ -53,13 +46,13 @@ def change_func(
 	try:
 		s=load_file(path)
 	except:
-		if win!=None:
+		try:
 			win.set_icon(pngbase64=green_icon)
 			for k in win.key_dict:
 				if k.startswith("RUN"):
 					win[k].Update(disabled=False)
 			win["info"+eee].update("error : I couldn't load lora.")
-		else:
+		except:
 			print("error : I couldn't load lora.")
 		return
 			
@@ -83,13 +76,13 @@ def change_func(
 			wa=s.pop(k)
 			wb=s.pop(k.replace(".lora_down.weight",".lora_up.weight"))
 		except:
-			if win!=None:
+			try:
 				win.set_icon(pngbase64=green_icon)
 				for k in win.key_dict:
 					if k.startswith("RUN"):
 						win[k].Update(disabled=False)
 				win["info"+eee].update("error : lora dosen't be supported.")
-			else:
+			except:
 				print("error : lora dosen't be supported.")
 			return
 		
@@ -161,8 +154,11 @@ def change_func(
 		merged_lora_sd[k.replace(".lora_down.weight",".alpha")]=a.to("cpu").contiguous()
 	
 	save_file(merged_lora_sd,save_to,metadata=meta_dict)
-	win.set_icon(pngbase64=green_icon)
-	for k in win.key_dict:
-		if k.startswith("RUN"):
-			win[k].Update(disabled=False)
-	win["info"+eee].update("fin")
+	try:
+		win.set_icon(pngbase64=green_icon)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=False)
+		win["info"+eee].update("fin")
+	except:
+		pass
