@@ -1,5 +1,3 @@
-import functools
-print = functools.partial(print, flush=True)
 import torch
 import os
 import math
@@ -78,6 +76,8 @@ def mokuani(
 		process_ind=0
 		count=1
 		is_main_process=True
+	log=log_time("mokuani:"+str(process_ind))
+	log.stamp(com="start")
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -88,18 +88,20 @@ def mokuani(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
+			log.stamp(com="download ckpt : "+base_safe)
 			dlc(ver_id,base_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning(log_time()+"the number of lora does not equal the number of lora weight.")
+		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -109,17 +111,20 @@ def mokuani(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
+				log.stamp(com="download lora : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	pipe=mokuanipipe()
+	log.stamp(com="load ckpt : "+base_safe)
 	if base_safe.endswith(".safetensors"):
 		pipe.from_safe(path=base_safe,torch_dtype=dtype,device=distributed_state)
 	else:
@@ -130,6 +135,7 @@ def mokuani(
 	for line,w in zip(loras,lora_weights):
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load lora : "+line+" - "+str(w))
 		pipe.load_lycoris(path=line,weight=w)
 
 	if not(os.path.exists(out_folder+"/0")) and is_main_process:
@@ -140,11 +146,12 @@ def mokuani(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	imgs=[]
 	for i,s in enumerate(seed):
-		print(log_time()+"txt2img : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="txt2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.txt2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -167,6 +174,7 @@ def mokuani(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()	
 	
@@ -181,26 +189,29 @@ def mokuani(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 	
 	if not(os.path.exists(out_folder+"/1")) and is_main_process:
 		os.makedirs(out_folder+"/1")
 	
+	log.stamp(com="load upscaler : "+Interpolation)
 	pipe.make_upscaler(Interpolation,dev)
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
-		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 	pipe.delete_upscaler()
 
 	for i,s in enumerate(seed):
-		print(log_time()+"img2img : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="img2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.img2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -224,6 +235,7 @@ def mokuani(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -237,6 +249,7 @@ def mokuani(
 	if device==None:
 		distributed_state.wait_for_everyone()
 		distributed_state.destroy_process_group()
+	log.stamp(com="end")
 		
 def mokusdxl(
 	loras=[],
@@ -293,6 +306,8 @@ def mokusdxl(
 		process_ind=0
 		count=1
 		is_main_process=True
+	log=log_time("mokusdxl:"+str(process_ind))
+	log.stamp(com="start")
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -303,14 +318,16 @@ def mokusdxl(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
+			log.stamp(com="download ckpt : "+base_safe)
 			dlc(ver_id,base_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	vae_safe=str(vae_safe)
@@ -320,18 +337,20 @@ def mokusdxl(
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
 		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
+			log.stamp(com="download vae : "+vae_safe)
 			dlc(ver_id,vae_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning(log_time()+"the number of lora does not equal the number of lora weight.")
+		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -341,14 +360,16 @@ def mokusdxl(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
+				log.stamp(com="download lora : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	for i,line in enumerate(pos_emb):
@@ -360,14 +381,16 @@ def mokusdxl(
 			pos_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
+				log.stamp(com="download pos_embed : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	for i,line in enumerate(neg_emb):
@@ -379,40 +402,50 @@ def mokusdxl(
 			neg_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
+				log.stamp(com="download neg_embed : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 				
 	if mode!=0 and mode!=1 and ccs!=0 and is_main_process:
 		check_control_sdxl()
 
 	pipe=mokusdxlpipe()
+	log.stamp(com="load ckpt : "+base_safe)
 	if base_safe.endswith(".safetensors"):
-		pipe.from_safe(path=base_safe,torch_dtype=dtype,device=distributed_state,vae_path=vae_safe)
+		pipe.from_safe(path=base_safe,torch_dtype=dtype,device=distributed_state)
 	else:
-		pipe.from_folder(path=base_safe,torch_dtype=dtype,device=distributed_state,vae_path=vae_safe)
+		pipe.from_folder(path=base_safe,torch_dtype=dtype,device=distributed_state)
+		
+	if vae_safe!="":
+		log.stamp(com="load vae : "+vae_safe)
+		pipe.load_vae(vae_path=vae_safe)
 
 	pipe.set_scheduler(sample,sgm)
 
 	for line,w in zip(loras,lora_weights):
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load lora : "+line+" - "+str(w))
 		pipe.load_lycoris(path=line,weight=w)
 
 	for line in pos_emb:
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load pos_embed : "+line)
 		pipe.load_pos_embed(line)
 
 	for line in neg_emb:
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load neg_embed : "+line)
 		pipe.load_neg_embed(line)
 
 	if gpulowmem:
@@ -428,11 +461,12 @@ def mokusdxl(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	imgs=[]
 	for i,s in enumerate(seed):
-		print(log_time()+"txt2img : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="txt2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.txt2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -454,6 +488,7 @@ def mokusdxl(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -468,26 +503,29 @@ def mokusdxl(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	if not(os.path.exists(out_folder+"/1")) and is_main_process:
 		os.makedirs(out_folder+"/1")
 
+	log.stamp(com="load upscaler : "+Interpolation)
 	pipe.make_upscaler(Interpolation,dev)
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
-		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 	pipe.delete_upscaler()
 
 	for i,s in enumerate(seed):
-		print(log_time()+"img2img : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="img2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.img2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -510,6 +548,7 @@ def mokusdxl(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -524,11 +563,13 @@ def mokusdxl(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	if not(os.path.exists(out_folder+"/2")) and is_main_process:
 		os.makedirs(out_folder+"/2")
 
+	log.stamp(com="load upscaler : "+Interpolation)
 	pipe.make_upscaler(Interpolation,dev)
 	if ccs==0:
 		x=round(x*up2/8)*8
@@ -537,20 +578,22 @@ def mokusdxl(
 		x=round(x*up2/64)*64
 		y=round(y*up2/64)*64
 	for i,img in enumerate(imgs):
-		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 	pipe.delete_upscaler()
 	
 	if ccs!=0:
+		log.stamp(com="load controlnet : OzzyGT/SDXL_Controlnet_Tile_Realistic")
 		pipe.load_cont()
 
 	for i,s in enumerate(seed):
-		print(log_time()+"tileup : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="tileup : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.tileup(
 			prompt=qprompt,
 			n_prompt=qn_prompt,
@@ -573,6 +616,7 @@ def mokusdxl(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -586,6 +630,7 @@ def mokusdxl(
 	if device==None:
 		distributed_state.wait_for_everyone()
 		distributed_state.destroy_process_group()
+	log.stamp(com="end")
 	
 def mokusd(
 	loras=[],
@@ -642,6 +687,8 @@ def mokusd(
 		process_ind=0
 		count=1
 		is_main_process=True
+	log=log_time("mokusd:"+str(process_ind))
+	log.stamp(com="start")
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -652,14 +699,16 @@ def mokusd(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
+			log.stamp(com="download ckpt : "+base_safe)
 			dlc(ver_id,base_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	vae_safe=str(vae_safe)
@@ -669,18 +718,20 @@ def mokusd(
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
 		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+				raise RuntimeWarning("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
+			log.stamp(com="download vae : "+line)
 			dlc(ver_id,vae_safe,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 	
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning(log_time()+"the number of lora does not equal the number of lora weight.")
+		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -690,14 +741,16 @@ def mokusd(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
+				log.stamp(com="download lora : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	for i,line in enumerate(pos_emb):
@@ -709,14 +762,16 @@ def mokusd(
 			pos_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
+				log.stamp(com="download pos_embed : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	for i,line in enumerate(neg_emb):
@@ -728,40 +783,50 @@ def mokusd(
 			neg_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning(log_time()+"civitai token doesn't input.")
+					raise RuntimeWarning("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
+				log.stamp(com="download neg_embed : "+line)
 				dlc(ver_id,line,token)
 	if os.path.exists(cache_dir+"/stop_thread"):
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 				
 	if mode!=0 and mode!=1 and ccs!=0 and is_main_process:
 		check_control_sd()
 
 	pipe=mokusdpipe()
+	log.stamp(com="load ckpt : "+base_safe)
 	if base_safe.endswith(".safetensors"):
-		pipe.from_safe(path=base_safe,torch_dtype=dtype,device=distributed_state,vae_path=vae_safe)
+		pipe.from_safe(path=base_safe,torch_dtype=dtype,device=distributed_state)
 	else:
-		pipe.from_folder(path=base_safe,torch_dtype=dtype,device=distributed_state,vae_path=vae_safe)
+		pipe.from_folder(path=base_safe,torch_dtype=dtype,device=distributed_state)
+		
+	if vae_safe!="":
+		log.stamp(com="load vae : "+vae_safe)
+		pipe.load_vae(vae_path=vae_safe)
 
 	pipe.set_scheduler(sample,sgm)
 
 	for line,w in zip(loras,lora_weights):
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load lora : "+line+" - "+str(w))
 		pipe.load_lycoris(path=line,weight=w)
 
 	for line in pos_emb:
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load pos_embed : "+line)
 		pipe.load_pos_embed(line)
 
 	for line in neg_emb:
 		if not(line.endswith(".safetensors")):
 			line=line+".safetensors"
+		log.stamp(com="load neg_embed : "+line)
 		pipe.load_neg_embed(line)
 
 	if gpulowmem:
@@ -777,11 +842,12 @@ def mokusd(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	imgs=[]
 	for i,s in enumerate(seed):
-		print(log_time()+"txt2img : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="txt2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.txt2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -803,6 +869,7 @@ def mokusd(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -817,26 +884,29 @@ def mokusd(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	if not(os.path.exists(out_folder+"/1")) and is_main_process:
 		os.makedirs(out_folder+"/1")
 
+	log.stamp(com="load upscaler : "+Interpolation)
 	pipe.make_upscaler(Interpolation,dev)
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
-		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 	pipe.delete_upscaler()
 
 	for i,s in enumerate(seed):
-		print(log_time()+"img2img : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="img2img : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.img2img(
 			prompt=prompt,
 			n_prompt=n_prompt,
@@ -859,6 +929,7 @@ def mokusd(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -873,11 +944,13 @@ def mokusd(
 		if device==None:
 			distributed_state.wait_for_everyone()
 			distributed_state.destroy_process_group()
+		log.stamp(com="end")
 		return
 
 	if not(os.path.exists(out_folder+"/2")) and is_main_process:
 		os.makedirs(out_folder+"/2")
 
+	log.stamp(com="load upscaler : "+Interpolation)
 	pipe.make_upscaler(Interpolation,dev)
 	if ccs==0:
 		x=round(x*up2/8)*8
@@ -886,20 +959,22 @@ def mokusd(
 		x=round(x*up2/64)*64
 		y=round(y*up2/64)*64
 	for i,img in enumerate(imgs):
-		print(log_time()+"upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 	pipe.delete_upscaler()
 	
 	if ccs!=0:
+		log.stamp(com="load controlnet : lllyasviel/control_v11f1e_sd15_tile")
 		pipe.load_cont()
 
 	for i,s in enumerate(seed):
-		print(log_time()+"tileup : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="tileup : "+str(count*i+process_ind)+"_"+str(s))
 		img,meta=pipe.tileup(
 			prompt=qprompt,
 			n_prompt=qn_prompt,
@@ -922,6 +997,7 @@ def mokusd(
 			if device==None:
 				distributed_state.wait_for_everyone()
 				distributed_state.destroy_process_group()
+			log.stamp(com="end")
 			return
 		flush()
 
@@ -935,3 +1011,4 @@ def mokusd(
 	if device==None:
 		distributed_state.wait_for_everyone()
 		distributed_state.destroy_process_group()
+	log.stamp(com="end")

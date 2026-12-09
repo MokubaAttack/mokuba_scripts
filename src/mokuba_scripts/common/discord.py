@@ -9,7 +9,7 @@ def up_drop(path,path2,url):
 		)
 	f=open(path, "rb")
 	file_size = os.path.getsize(path)
-	CHUNK_SIZE = 2 * 1024 * 1024
+	CHUNK_SIZE = 64 * 1024 * 1024
 	if file_size <= CHUNK_SIZE:
 		dbx.files_upload(f.read(), "/"+path2,mode=dropbox.files.WriteMode("overwrite"))
 	else:

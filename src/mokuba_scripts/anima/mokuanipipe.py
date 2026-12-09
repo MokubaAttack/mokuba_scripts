@@ -1,5 +1,3 @@
-import functools
-print = functools.partial(print, flush=True)
 from diffusers import (
 	AnimaModularPipeline,
 	FlowMatchLCMScheduler,
@@ -106,7 +104,6 @@ class mokuanipipe:
 			for k,p in self.pipe.vae.named_parameters():
 				p.data=vae_sd.pop(k).to(dev).to(torch_dtype)
 		del vae_sd
-		print(log_time()+"ckpt : "+path+" ok")
 		flush()
 
 	def from_folder(self,path,torch_dtype=torch.float,device="cpu"):
@@ -162,8 +159,6 @@ class mokuanipipe:
 			for k,p in self.pipe.vae.named_parameters():
 				p.data=vae_sd.pop(k).to(dev).to(torch_dtype)
 		del vae_sd
-		
-		print(log_time()+"ckpt : "+path+" ok")
 		flush()
 
 	def set_scheduler(self,sample,sgm):
@@ -222,12 +217,10 @@ class mokuanipipe:
 			del wrapper
 		del text_conditioner_sd
 		flush()
-		print(log_time()+"lora : "+path+" - "+str(weight)+" ok")
 
 	def make_upscaler(self,path="BILINEAR",dev="cpu"):
 		self.upscaler=mokuup(path,dev)
 		self.moku_meta["hum"],self.moku_meta["up"]=self.upscaler.get_method()
-		print(log_time()+"upscaler : "+path+" ok")
 
 	def upscale(self,img,x,y):
 		self.moku_meta["hu"]=str(x/img.width)
@@ -276,7 +269,6 @@ class mokuanipipe:
 		out_meta={}
 		for k in txt2img_params:
 			out_meta[k]=self.moku_meta.get(k,"")
-
 		return out_img,out_meta
 
 	def img2img(
@@ -326,5 +318,4 @@ class mokuanipipe:
 		else:
 			for k in img2img_params:
 				out_meta[k]=self.moku_meta.get(k,"")
-
 		return out_img,out_meta

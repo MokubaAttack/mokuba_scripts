@@ -10,7 +10,6 @@ from ..common.yaml import (
 	get_dev
 )
 from .. import cache_dir
-from ..common.func import log_time
 
 path=__file__.replace("\\","/")
 
@@ -42,9 +41,6 @@ def mokuani2(
 	clip_skip=1,
 	gui=False,
 ):
-	start_log=log_time(True)
-	start=start_log[1]
-	print(start_log[0]+"start")
 	params={
 	"loras":loras,
 	"lora_weights":lora_weights,
@@ -71,6 +67,7 @@ def mokuani2(
 	"shift":shift,
 	"clip_skip":clip_skip
 	}
+	start=os.path.basename(out_folder)
 	if gpu_num==1:
 		params["device"]=get_dev()
 	else:
@@ -87,12 +84,11 @@ def mokuani2(
 	else:
 		acc_path=accelerate_cli.__file__
 		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",path1]
-	fe=open(cache_dir+"/error_"+str(start)+".txt","w")
-	fo=open(cache_dir+"/log_"+str(start)+".txt","w")
+	fe=open(cache_dir+"/error_"+start+".txt","w")
+	fo=open(cache_dir+"/log_"+start+".txt","w")
 	fo.write("input parameters\n")
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
-	fo.write(start_log[0]+"start\n")
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
@@ -104,30 +100,23 @@ def mokuani2(
 		elif line.startswith("Tile "):
 			continue
 		print(line)
-		fo=open(cache_dir+"/log_"+str(start)+".txt","a")
+		fo=open(cache_dir+"/log_"+start+".txt","a")
 		fo.write(line+"\n")
 		fo.close()
 	res.wait()
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			print(log_time()+"error : look at "+cache_dir+"/error_"+str(start)+".txt")
+			print("error : look at "+cache_dir+"/error_"+start+".txt")
 		else:
-			raise RuntimeError("look at "+cache_dir+"/error_"+str(start)+".txt")
+			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
-		os.remove(cache_dir+"/error_"+str(start)+".txt")
+		os.remove(cache_dir+"/error_"+start+".txt")
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
-
-	end_log=log_time(True)
-	end=end_log[1]
-	print(end_log[0]+"fin "+str(datetime.timedelta(seconds=end-start)))
-	fo=open(cache_dir+"/log_"+str(start)+".txt","a")
-	fo.write(end_log[0]+"fin "+str(datetime.timedelta(seconds=end-start)))
-	fo.close()
 
 def mokusdxl2(
 	loras=[],
@@ -166,9 +155,6 @@ def mokusdxl2(
 	gpu_num=1,
 	gui=False,
 ):
-	start_log=log_time(True)
-	start=start_log[1]
-	print(start_log[0]+"start")
 	params={
 	"loras":loras,
 	"lora_weights":lora_weights,
@@ -204,6 +190,7 @@ def mokusdxl2(
 	"qprompt":qprompt,
 	"qn_prompt":qn_prompt,
 	}
+	start=os.path.basename(out_folder)
 	if gpu_num==1:
 		params["device"]=get_dev()
 	else:
@@ -220,12 +207,11 @@ def mokusdxl2(
 	else:
 		acc_path=accelerate_cli.__file__
 		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",path1]
-	fe=open(cache_dir+"/error_"+str(start)+".txt","w")
-	fo=open(cache_dir+"/log_"+str(start)+".txt","w")
+	fe=open(cache_dir+"/error_"+start+".txt","w")
+	fo=open(cache_dir+"/log_"+start+".txt","w")
 	fo.write("input parameters\n")
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
-	fo.write(start_log[0]+"start\n")
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
@@ -237,30 +223,23 @@ def mokusdxl2(
 		elif line.startswith("Tile "):
 			continue
 		print(line)
-		fo=open(cache_dir+"/log_"+str(start)+".txt","a")
+		fo=open(cache_dir+"/log_"+start+".txt","a")
 		fo.write(line+"\n")
 		fo.close()
 	res.wait()
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			print(log_time()+"error : look at "+cache_dir+"/error_"+str(start)+".txt")
+			print("error : look at "+cache_dir+"/error_"+start+".txt")
 		else:
-			raise RuntimeError("look at "+cache_dir+"/error_"+str(start)+".txt")
+			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
-		os.remove(cache_dir+"/error_"+str(start)+".txt")
+		os.remove(cache_dir+"/error_"+start+".txt")
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
-
-	end_log=log_time(True)
-	end=end_log[1]
-	print(end_log[0]+"fin "+str(datetime.timedelta(seconds=end-start)))
-	fo=open(cache_dir+"/log_"+str(start)+".txt","a")
-	fo.write(end_log[0]+"fin "+str(datetime.timedelta(seconds=end-start)))
-	fo.close()
 
 def mokusd2(
 	loras=[],
@@ -299,9 +278,6 @@ def mokusd2(
 	gpu_num=1,
 	gui=False,
 ):
-	start_log=log_time(True)
-	start=start_log[1]
-	print(start_log[0]+"start")
 	params={
 	"loras":loras,
 	"lora_weights":lora_weights,
@@ -337,6 +313,7 @@ def mokusd2(
 	"qprompt":qprompt,
 	"qn_prompt":qn_prompt,
 	}
+	start=os.path.basename(out_folder)
 	if gpu_num==1:
 		params["device"]=get_dev()
 	else:
@@ -353,12 +330,11 @@ def mokusd2(
 	else:
 		acc_path=accelerate_cli.__file__
 		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",path1]
-	fe=open(cache_dir+"/error_"+str(start)+".txt","w")
-	fo=open(cache_dir+"/log_"+str(start)+".txt","w")
+	fe=open(cache_dir+"/error_"+start+".txt","w")
+	fo=open(cache_dir+"/log_"+start+".txt","w")
 	fo.write("input parameters\n")
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
-	fo.write(start_log[0]+"start\n")
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
@@ -370,27 +346,21 @@ def mokusd2(
 		elif line.startswith("Tile "):
 			continue
 		print(line)
-		fo=open(cache_dir+"/log_"+str(start)+".txt","a")
+		fo=open(cache_dir+"/log_"+start+".txt","a")
 		fo.write(line+"\n")
 		fo.close()
 	res.wait()
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			print(log_time()+"error : look at "+cache_dir+"/error_"+str(start)+".txt")
+			print("error : look at "+cache_dir+"/error_"+start+".txt")
 		else:
-			raise RuntimeError("look at "+cache_dir+"/error_"+str(start)+".txt")
+			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
-		os.remove(cache_dir+"/error_"+str(start)+".txt")
+		os.remove(cache_dir+"/error_"+start+".txt")
 
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
 
-	end_log=log_time(True)
-	end=end_log[1]
-	print(end_log[0]+"fin "+str(datetime.timedelta(seconds=end-start)))
-	fo=open(cache_dir+"/log_"+str(start)+".txt","a")
-	fo.write(end_log[0]+"fin "+str(datetime.timedelta(seconds=end-start)))
-	fo.close()

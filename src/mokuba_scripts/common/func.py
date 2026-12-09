@@ -1,12 +1,21 @@
+import functools
+print = functools.partial(print, flush=True)
 from datetime import datetime
 
-def log_time(need_epoch=False):
-	n=datetime.now()
-	n1=n.strftime("%Y/%m/%d %H:%M:%S")+"|[mokuba] "
-	n2=round(n.timestamp())
-	if need_epoch:
-		return (n1,n2)
-	return n1
+class log_time:
+	def __init__(self,tool):
+		self.tool=tool
+	def stamp(self,com):
+		n=datetime.now()
+		if com=="start":
+			self.start=round(n.timestamp())
+		elif com=="end":
+			self.end=round(n.timestamp())
+			need=self.end-self.start
+			need_min=int(need/60)
+			need_sec=need-60*need_min
+			com=com+" "+str(need_min)+"min"+str(need_sec)+"sec"
+		print(n.strftime("%Y/%m/%d %H:%M:%S")+"|["+self.tool+"] "+com)
 	
 import torch
 

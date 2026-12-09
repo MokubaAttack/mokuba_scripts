@@ -1,5 +1,3 @@
-import functools
-print = functools.partial(print, flush=True)
 from diffusers import (
 	AutoencoderKL,
 	ControlNetModel,
@@ -43,7 +41,6 @@ from .. import (
 	home_dir,
 	cache_dir
 )
-from ..common.func import log_time
 
 sgm_use=[
 	"Euler","Euler a","DPM++ 2M","DPM++ 2M SDE","DPM++ SDE","DPM++","DPM2","DPM2 a","Heun","LMS","UniPC","DPM++ 3M SDE"
@@ -116,7 +113,7 @@ class mokusdpipe:
 		self.upscaler=None
 		self.pipe=None
 
-	def from_safe(self,path,torch_dtype=torch.float,device="cpu",vae_path="vae.safetensors"):
+	def from_safe(self,path,torch_dtype=torch.float,device="cpu"):
 		self.moku_meta["ckpt"]=get_id(path)
 		
 		if isinstance(device,PartialState):
@@ -131,17 +128,15 @@ class mokusdpipe:
 			self.pipe=StableDiffusionPipeline.from_single_file(path,torch_dtype=torch_dtype)
 		
 		self.pipe.to(dev)
-		print(log_time()+"ckpt : "+path+" ok")
 		
 		self.dtype=torch_dtype
 		self.dev=dev
 
-		if os.path.exists(vae_path):
-			self.moku_meta["vae"]=get_id(vae_path)
-			self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=torch_dtype)
-			print(log_time()+"vae : "+vae_path+" ok")
+	def load_vae(self,vae_path):
+		self.moku_meta["vae"]=get_id(vae_path)
+		self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=self.dtype)
 
-	def from_folder(self,path,torch_dtype=torch.float,device="cpu",vae_path="vae.safetensors"):
+	def from_folder(self,path,torch_dtype=torch.float,device="cpu"):
 		self.moku_meta["ckpt"]=get_id(path)
 		
 		if isinstance(device,PartialState):
@@ -156,15 +151,9 @@ class mokusdpipe:
 			self.pipe=StableDiffusionPipeline.from_pretrained(path,torch_dtype=torch_dtype)
 			
 		self.pipe.to(dev)
-		print(log_time()+"ckpt : "+path+" ok")
 		
 		self.dtype=torch_dtype
 		self.dev=device
-
-		if os.path.exists(vae_path):
-			self.moku_meta["vae"]=get_id(vae_path)
-			self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=torch_dtype)
-			print(log_time()+"vae : "+vae_path+" ok")
 
 	def set_scheduler(self,sample,sgm):
 		self.moku_meta["sa"]=""
@@ -315,7 +304,7 @@ class mokusdpipe:
 		unet_sd,text_encoder_sd=lyco2sd(path)
 
 		if unet_sd=={} and text_encoder_sd=={}:
-			raise RuntimeWarning(log_time()+path+" isn't supported.")
+			raise RuntimeWarning(path+" isn't supported.")
 		if unet_sd!={} and unet:
 			wrapper, _ = create_lycoris_from_weights(multiplier=1.0,file="dummy.safetensors",module=self.pipe.unet, weights_sd=unet_sd)
 			wrapper.merge_to(weight=weight)
@@ -328,7 +317,6 @@ class mokusdpipe:
 			del wrapper
 		del text_encoder_sd
 		flush()
-		print(log_time()+"lora : "+path+" - "+str(weight)+" ok")
 
 	def load_pos_embed(self,path):
 		i,_=get_id(path,1)
@@ -338,7 +326,6 @@ class mokusdpipe:
 		self.pipe.load_textual_inversion(".", weight_name=path, token=key)
 
 		self.prompt_plus+=", "+key
-		print(log_time()+"pos_embed : "+path+" ok")
 
 	def load_neg_embed(self,path):
 		i,_=get_id(path,1)
@@ -348,7 +335,6 @@ class mokusdpipe:
 		self.pipe.load_textual_inversion(".", weight_name=path, token=key)
 
 		self.n_prompt_plus+=", "+key
-		print(log_time()+"neg_embed : "+path+" ok")
 
 	def set_freeze_unet(self):
 		quantize(self.pipe.unet, weights=qfloat8)
@@ -364,7 +350,6 @@ class mokusdpipe:
 		self.upscaler=mokuup(path,dev)
 		self.moku_meta["hum"],self.moku_meta["up"]=self.upscaler.get_method()
 		self.moku_meta["tum"],self.moku_meta["up"]=self.upscaler.get_method()
-		print(log_time()+"upscaler : "+path+" ok")
 
 	def upscale(self,img,x,y):
 		self.moku_meta["hu"]=str(x/img.width)
@@ -487,7 +472,6 @@ class mokusdpipe:
 		
 	def load_cont(self):
 		self.controlnet = ControlNetModel.from_pretrained(home_dir+'/lllyasviel/control_v11f1e_sd15_tile',torch_dtype=self.dtype)
-		print(log_time()+"controlnet : lllyasviel/control_v11f1e_sd15_tile ok")
 
 	def tileup(
 		self,

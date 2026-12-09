@@ -1,5 +1,3 @@
-import functools
-print = functools.partial(print, flush=True)
 from diffusers import (
 	AutoencoderKL,
 	ControlNetModel,
@@ -43,7 +41,6 @@ from .. import (
 	home_dir,
 	cache_dir
 )
-from ..common.func import log_time
 
 sgm_use=[
 	"Euler","Euler a","DPM++ 2M","DPM++ 2M SDE","DPM++ SDE","DPM++","DPM2","DPM2 a","Heun","LMS","UniPC","DPM++ 3M SDE"
@@ -140,7 +137,7 @@ class mokusdxlpipe:
 		self.upscaler=None
 		self.pipe=None
 
-	def from_safe(self,path,torch_dtype=torch.float,device="cpu",vae_path="vae.safetensors"):
+	def from_safe(self,path,torch_dtype=torch.float,device="cpu"):
 		self.moku_meta["ckpt"]=get_id(path)
 
 		if isinstance(device,PartialState):
@@ -155,17 +152,15 @@ class mokusdxlpipe:
 			self.pipe=StableDiffusionXLPipeline.from_single_file(path,torch_dtype=torch_dtype)
 		
 		self.pipe.to(dev)
-		print(log_time()+"ckpt : "+path+" ok")
 		
 		self.dtype=torch_dtype
 		self.dev=dev
 
-		if os.path.exists(vae_path):
-			self.moku_meta["vae"]=get_id(vae_path)
-			self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=torch_dtype)
-			print(log_time()+"vae : "+vae_path+" ok")
+	def load_vae(self,vae_path):
+		self.moku_meta["vae"]=get_id(vae_path)
+		self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=self.dtype)
 
-	def from_folder(self,path,torch_dtype=torch.float,device="cpu",vae_path="vae.safetensors"):
+	def from_folder(self,path,torch_dtype=torch.float,device="cpu"):
 		self.moku_meta["ckpt"]=get_id(path)
 		
 		if isinstance(device,PartialState):
@@ -184,11 +179,6 @@ class mokusdxlpipe:
 		
 		self.dtype=torch_dtype
 		self.dev=dev
-
-		if os.path.exists(vae_path):
-			self.moku_meta["vae"]=get_id(vae_path)
-			self.pipe.vae=AutoencoderKL.from_single_file(vae_path,torch_dtype=torch_dtype)
-			print(log_time()+"vae : "+vae_path+" ok")
 
 	def set_scheduler(self,sample,sgm):
 		self.moku_meta["sa"]=""
@@ -358,7 +348,6 @@ class mokusdxlpipe:
 			del wrapper
 		del text_encoder_2_sd
 		flush()
-		print(log_time()+"lora : "+path+" - "+str(weight)+" ok")
 
 	def load_pos_embed(self,path):
 		i,_=get_id(path,1)
@@ -371,7 +360,6 @@ class mokusdxlpipe:
 		del state_dict
 
 		self.prompt_plus+=", "+key
-		print(log_time()+"pos_embed : "+path+" ok")
 
 	def load_neg_embed(self,path):
 		i,_=get_id(path,1)
@@ -384,7 +372,6 @@ class mokusdxlpipe:
 		del state_dict
 
 		self.n_prompt_plus+=", "+key
-		print(log_time()+"neg_embed : "+path+" ok")
 
 	def set_freeze_unet(self):
 		quantize(self.pipe.unet, weights=qfloat8)
@@ -400,7 +387,6 @@ class mokusdxlpipe:
 		self.upscaler=mokuup(path,dev)
 		self.moku_meta["hum"],self.moku_meta["up"]=self.upscaler.get_method()
 		self.moku_meta["tum"],self.moku_meta["up"]=self.upscaler.get_method()
-		print(log_time()+"upscaler : "+path+" ok")
 
 	def upscale(self,img,x,y):
 		self.moku_meta["hu"]=str(x/img.width)
@@ -527,7 +513,6 @@ class mokusdxlpipe:
 		
 	def load_cont(self):
 		self.controlnet = ControlNetModel.from_pretrained(home_dir+"/OzzyGT/SDXL_Controlnet_Tile_Realistic",torch_dtype=self.dtype,variant="fp16")
-		print(log_time()+"controlnet : OzzyGT/SDXL_Controlnet_Tile_Realistic ok")
 
 	def tileup(
 		self,
