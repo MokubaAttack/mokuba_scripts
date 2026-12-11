@@ -37,7 +37,7 @@ def extras_need(w):
 if __name__=="__main__":
 	setup(
 		name='mokuba_scripts',
-		version='1.2.11',
+		version='1.2.12',
 		author='mokuba_attack',
 		author_email='mokuatta@nigge.rs',
 		package_dir={
@@ -71,6 +71,7 @@ if __name__=="__main__":
 			"diffusers>=0.40.0",
 			"basicsr @ git+https://github.com/MokubaAttack/mokuba_scripts.git#subdirectory=src/submodules/BasicSR",
 			"realesrgan",
+			"colorama",
 		],
 		extras_require={
 			"cuda":extras_need(w="cuda"),

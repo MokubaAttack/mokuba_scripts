@@ -10,8 +10,8 @@ from ..common.yaml import (
 	get_dev
 )
 from .. import cache_dir
-
-path=__file__.replace("\\","/")
+from ..common.mk_run import mk_run
+from ..common.func import color_stamp
 
 def mokuani2(
 	loras=[],
@@ -65,7 +65,7 @@ def mokuani2(
 	"ss":ss,
 	"token":token,
 	"shift":shift,
-	"clip_skip":clip_skip
+	"clip_skip":clip_skip,
 	}
 	start=os.path.basename(out_folder)
 	if gpu_num==1:
@@ -76,7 +76,7 @@ def mokuani2(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	path1=path.replace("tool/run.py","run/anima_run.py")
+	path1=mk_run("anima")
 	path2=mk_yaml(gpu_num)
 	exe_path=sys.executable
 	if gpu_num==1:
@@ -92,22 +92,25 @@ def mokuani2(
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
-	for line in res.stdout:
+	while True:
+		line=res.stdout.readline()
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
 			continue
 		elif line.startswith("Tile "):
 			continue
-		print(line)
-		fo=open(cache_dir+"/log_"+start+".txt","a")
-		fo.write(line+"\n")
-		fo.close()
-	res.wait()
+		if line!="":
+			color_stamp(line)
+			fo=open(cache_dir+"/log_"+start+".txt","a")
+			fo.write(line+"\n")
+			fo.close()
+		if not line and res.poll() is not None:
+			break
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			print("error : look at "+cache_dir+"/error_"+start+".txt")
+			color_stamp("error : look at "+cache_dir+"/error_"+start+".txt")
 		else:
 			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
@@ -199,7 +202,7 @@ def mokusdxl2(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	path1=path.replace("tool/run.py","run/sdxl_run.py")
+	path1=mk_run("sdxl")
 	path2=mk_yaml(gpu_num)
 	exe_path=sys.executable
 	if gpu_num==1:
@@ -215,22 +218,25 @@ def mokusdxl2(
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
-	for line in res.stdout:
+	while True:
+		line=res.stdout.readline()
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
 			continue
 		elif line.startswith("Tile "):
 			continue
-		print(line)
-		fo=open(cache_dir+"/log_"+start+".txt","a")
-		fo.write(line+"\n")
-		fo.close()
-	res.wait()
+		if line!="":
+			color_stamp(line)
+			fo=open(cache_dir+"/log_"+start+".txt","a")
+			fo.write(line+"\n")
+			fo.close()
+		if not line and res.poll() is not None:
+			break
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			print("error : look at "+cache_dir+"/error_"+start+".txt")
+			color_stamp("error : look at "+cache_dir+"/error_"+start+".txt")
 		else:
 			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
@@ -322,7 +328,7 @@ def mokusd2(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	path1=path.replace("tool/run.py","run/sd_run.py")
+	path1=mk_run("sd")
 	path2=mk_yaml(gpu_num)
 	exe_path=sys.executable
 	if gpu_num==1:
@@ -338,22 +344,25 @@ def mokusd2(
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
-	for line in res.stdout:
+	while True:
+		line=res.stdout.readline()
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
 			continue
 		elif line.startswith("Tile "):
 			continue
-		print(line)
-		fo=open(cache_dir+"/log_"+start+".txt","a")
-		fo.write(line+"\n")
-		fo.close()
-	res.wait()
+		if line!="":
+			color_stamp(line)
+			fo=open(cache_dir+"/log_"+start+".txt","a")
+			fo.write(line+"\n")
+			fo.close()
+		if not line and res.poll() is not None:
+			break
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			print("error : look at "+cache_dir+"/error_"+start+".txt")
+			color_stamp("error : look at "+cache_dir+"/error_"+start+".txt")
 		else:
 			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
@@ -363,4 +372,3 @@ def mokusd2(
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
-

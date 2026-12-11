@@ -200,7 +200,7 @@ def mokuani(
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
-		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -514,7 +514,7 @@ def mokusdxl(
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
-		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -578,7 +578,7 @@ def mokusdxl(
 		x=round(x*up2/64)*64
 		y=round(y*up2/64)*64
 	for i,img in enumerate(imgs):
-		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -895,7 +895,7 @@ def mokusd(
 	x=round(x*up/8)*8
 	y=round(y*up/8)*8
 	for i,img in enumerate(imgs):
-		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
@@ -959,7 +959,7 @@ def mokusd(
 		x=round(x*up2/64)*64
 		y=round(y*up2/64)*64
 	for i,img in enumerate(imgs):
-		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(s))
+		log.stamp(com="upscale : "+str(count*i+process_ind)+"_"+str(seed[i]))
 		imgs[i]=pipe.upscale(img,x,y)
 		if os.path.exists(cache_dir+"/stop_thread"):
 			if device==None:
