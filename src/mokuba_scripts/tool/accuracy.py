@@ -3,11 +3,9 @@ from safetensors.torch import (
 	load_file,
 	save_file
 )
+import os
 
-from ..common.icon import (
-	green_icon,
-	red_icon
-)
+from ..common.func import log_time
 
 acc={
 	"fp16" : torch.float16,
@@ -22,35 +20,26 @@ choices=[
 
 eee="_accuracy"
 
-def change_func(path,t,win=None):
-	if win!=None:
-		win.set_icon(pngbase64=red_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=True)
-	try:
-		if not(t in choices):
-			t="fp16"
-		a=acc[t]
-		sd=load_file(path)
-		for k,w in sd.items():
-			sd[k]=w.to(a)
-		out_path=path.replace(".safetensors","_"+t+".safetensors")
-		save_file(sd,out_path)
-		try:
-			win["info"+eee].update("fin")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
-		except:
-			print("fin")
-	except:
-		try:
-			win["info"+eee].update("error")
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
-		except:
-			print("error")
+def change_func(path,t,win=0):
+	log=log_time("accuracy")
+	log.stamp("start")
+
+	if not(t in choices):
+		t="fp16"
+	a=acc[t]
+	log.stamp("load : "+path)
+	if win==1:
+		print("gui:load : "+os.path.basename(path))
+	sd=load_file(path)
+	log.stamp("change")
+	if win==1:
+		print("gui:change")
+	for k,w in sd.items():
+		sd[k]=w.to(a)
+	out_path=path.replace(".safetensors","_"+t+".safetensors")
+	log.stamp("output")
+	if win==1:
+		print("gui:output")
+	save_file(sd,out_path)
+
+	log.stamp("end")

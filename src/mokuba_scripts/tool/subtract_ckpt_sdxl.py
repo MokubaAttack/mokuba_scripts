@@ -9,11 +9,8 @@ import re
 from ..common.diff2 import diff2sdxl
 from ..common.flush import flush
 from ..common.dl import dlc
-from ..common.icon import (
-	green_icon,
-	red_icon
-)
 from .. import cache_dir
+from ..common.func import log_time
 
 CLAMP_QUANTILE=0.99
 eee="_subtract_ckpt_sdxl"
@@ -27,23 +24,12 @@ def subfunc(path,i):
 	save_file(sd1,out_path)
 	return list(sd1),out_path
 
-def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
-	if win!=None:
-		win.set_icon(pngbase64=red_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=True)
+def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
+	log=log_time("subtract_ckpt_sdxl")
+	log.stamp("start")
 
 	if not(out_path.endswith(".safetensors")):
-		try:
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-			win["info"+eee].update("the output path is needed to be a safetensors file.")
-		except:
-			print("the output path is needed to be a safetensors file.")
-		return
+		raise RuntimeError("the output path is needed to be a safetensors file.")
 
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
 	for ind,path in enumerate(ckpts):
@@ -54,62 +40,29 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 			path=safe_folder+path+".safetensors"
 			ckpts[ind]=path
 			if token=="":
-				try:
-					win["info"+eee].update("civitai token doesn't input.")
-					win.set_icon(pngbase64=green_icon)
-					for k1 in win.key_dict:
-						if k1.startswith("RUN"):
-							win[k1].Update(disabled=False)
-				except:
-					print("civitai token doesn't input.")
-				return
-			dlc(ver_id,path,token)
+				raise RuntimeError("civitai token doesn't input.")
+			log.stamp(com="download ckpt : "+path)
+			if win==1:
+				print("gui:download ckpt : "+os.path.basename(path))
+			dlc(ver_id,path,token,win)
 		if not(os.path.exists(path)):
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update(os.path.basename(path)+" does not exist.")
-			except:
-				print(path+" does not exist.")
-			return
+			raise RuntimeError(path+" does not exist.")
 	
-	try:
-		win["info"+eee].update("loading "+os.path.basename(ckpts[0]))
-	except:
-		print("loading "+os.path.basename(ckpts[0]))
-
+	log.stamp("load ckpt : "+ckpts[0])
+	if win==1:
+		print("gui:load ckpt : "+os.path.basename(ckpts[0]))
 	try:
 		keys0,p0=subfunc(ckpts[0],0)
 	except:
-		try:
-			win["info"+eee].update(os.path.basename(ckpts[0])+" isn't supported.")
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-		except:
-			print(os.path.basename(ckpts[0])+" isn't supported.")
-		return
+		raise RuntimeError(ckpts[0]+" isn't supported.")
 		
-	try:
-		win["info"+eee].update("loading "+os.path.basename(ckpts[1]))
-	except:
-		print("loading "+os.path.basename(ckpts[1]))
-		
+	log.stamp("load ckpt : "+ckpts[1])
+	if win==1:
+		print("gui:load ckpt : "+os.path.basename(ckpts[0]))
 	try:
 		keys1,p1=subfunc(ckpts[1],1)
 	except:
-		try:
-			win["info"+eee].update(os.path.basename(ckpts[1])+" isn't supported.")
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-		except:
-			print(os.path.basename(ckpts[1])+" isn't supported.")
-		return
+		raise RuntimeError(ckpts[1]+" isn't supported.")
 		
 	keys0=list(set(keys0+keys1))
 		
@@ -118,35 +71,22 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 	dict_sum=len(keys0)
 	key_count=0
 	out_dict={}
-	
+	log.stamp("subtract")
+	if win==1:
+		print("gui:subtract")
 	for k in keys0:
 		key_count=key_count+1
-		try:
-			if win!=None:
-				win["info"+eee].update("subtracting "+str(key_count)+"/"+str(dict_sum))
-			else:
-				print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
-		except:
-			print("\rsubtracting "+str(key_count)+"/"+str(dict_sum),end="")
+		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		if win==1:
+			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
 		try:
 			t1=sd1.pop(k).to(torch.float32)
 			t2=sd2.pop(k).to(torch.float32)
 		except:
-			if win==None:
-				print("Unsupported Sdxl checkpoint key: "+k)
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update("Unsupported Sdxl checkpoint key: "+k)
-			except:
-				print("")
-				print("Unsupported Sdxl checkpoint key: "+k)
 			os.remove(p1)
 			os.remove(p0)
-			return
+			raise RuntimeError("Unsupported Anima checkpoint key: "+k)
 			
 		mat=t2-t1
 
@@ -202,14 +142,12 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,win=None,token=""):
 	del sd1,sd2
 	os.remove(p1)
 	os.remove(p0)
+	print()
+
+	log.stamp("output")
+	if win==1:
+		print("gui:output")
 	save_file(out_dict,out_path)
-	try:
-		win.set_icon(pngbase64=green_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=False)
-		win["info"+eee].update("fin")
-	except:
-		print("")
-		print("fin")
+
+	log.stamp("end")
 	

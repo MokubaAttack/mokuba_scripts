@@ -13,31 +13,17 @@ from ..common.sdxldata import sdxl_data
 from ..common.flush import flush
 from ..common.save_safe import save_safe
 from ..common.dl import dlc
-from ..common.icon import (
-	green_icon,
-	red_icon
-)
 from .. import cache_dir
+from ..common.func import log_time
 
 eee="_merge_ckpt_sdxl"
 
-def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,win=None,token=""):
-	if win!=None:
-		win.set_icon(pngbase64=red_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=True)
-
+def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0):
+	log=log_time("merge_ckpt_sdxl")
+	log.stamp(com="start")
+		
 	if not(out_path.endswith(".safetensors")):
-		try:
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-			win["info"+eee].update("the output path is needed to be a safetensors file.")
-		except:
-			print("the output path is needed to be a safetensors file.")
-		return
+		raise RuntimeError("the output path is needed to be a safetensors file.")
 
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
 	for ind,path in enumerate(ckpts):
@@ -48,74 +34,36 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,win=None,token=
 			path=safe_folder+path+".safetensors"
 			ckpts[ind]=path
 			if token=="":
-				try:
-					win["info"+eee].update("civitai token doesn't input.")
-					win.set_icon(pngbase64=green_icon)
-					for k1 in win.key_dict:
-						if k1.startswith("RUN"):
-							win[k1].Update(disabled=False)
-				except:
-					print("civitai token doesn't input.")
-				return
-			dlc(ver_id,path,token)
+				raise RuntimeError("civitai token doesn't input.")
+			log.stamp(com="download ckpt : "+path)
+			if win==1:
+				print("gui:download ckpt : "+os.path.basename(path))
+			dlc(ver_id,path,token,win)
 		if not(os.path.exists(path)):
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update(os.path.basename(path)+" does not exist.")
-			except:
-				print(path+" does not exist.")
-			return
+			raise RuntimeError(path+" does not exist.")
 
 	if mode=="dare":
 		if dp<=0 or dp>0.5:
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update("0 < Dropout probability <= 0.5")
-			except:
-				print("0 < Dropout probability <= 0.5")
-			return
+			raise RuntimeError("0 < Dropout probability <= 0.5")
 	else:
 		if not(mode in ["normal","mokuba","tensor1","tensor2"]):
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update("You must choose one of normal or dare or mokuba or tensor1 or tensor2.")
-			except:
-				print("You must choose one of normal or dare or mokuba or tensor1 or tensor2.")
-			return
+			raise RuntimeError("You must choose one of normal or dare or mokuba or tensor1 or tensor2.")
 
+	log.stamp("load ckpt : "+ckpts[0])
+	if win==1:
+		print("gui:load ckpt : "+os.path.basename(ckpts[0]))
 	try:
 		sd1=load_file(ckpts[0])
 	except:
-		try:
-			win["info"+eee].update(os.path.basename(ckpts[0])+" isn't supported.")
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-		except:
-			print(os.path.basename(ckpts[0])+" isn't supported.")
-		return
+		raise RuntimeError(ckpts[0]+" isn't supported.")
+
+	log.stamp("load ckpt : "+ckpts[1])
+	if win==1:
+		print("gui:load ckpt : "+os.path.basename(ckpts[1]))
 	try:
 		sd2=load_file(ckpts[1])
 	except:
-		try:
-			win["info"+eee].update(os.path.basename(ckpts[1])+" isn't supported.")
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-		except:
-			print(os.path.basename(ckpts[1])+" isn't supported.")
-		return
+		raise RuntimeError(ckpts[1]+" isn't supported.")
 
 	if os.path.exists(cache_dir+"/safe_temp"):
 		shutil.rmtree(cache_dir+"/safe_temp")
@@ -131,16 +79,14 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,win=None,token=
 		if seed==0:
 			seed=random.randint(1,2**31-1)
 		numpy.random.seed(seed)
-
+	log.stamp("merge")
+	if win==1:
+		print("gui:merge")
 	for k in sdxl_data:
 		key_count=key_count+1
-		try:
-			if win!=None:
-				win["info"+eee].update("merging "+str(key_count)+"/"+str(dict_sum))
-			else:
-				print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
-		except:
-			print("\rmerging "+str(key_count)+"/"+str(dict_sum),end="")
+		print("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		if win==1:
+			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
 		out_dict={}
 		if k in sd1:
@@ -258,31 +204,21 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,win=None,token=
 		save_file(out_dict,cache_dir+"/safe_temp/"+k+".safetensors")
 		del w,out_dict,t1,t2
 		flush()
-
+	print()
 	del sd1,sd2
 
 	if type(v) is str:
 		if os.path.exists(v):
-			try:
-				win["info"+eee].update("baking vae")
-			except:
-				print("")
-				print("baking vae",end="")
+			log.stamp("bake vae : "+v)
+			if win==1:
+				print("gui:bake vae : "+os.path.basename(v))
 
 			try:
 				vae_dict=load_file(v)
 			except:
-				try:
-					win.set_icon(pngbase64=green_icon)
-					for k1 in win.key_dict:
-						if k1.startswith("RUN"):
-							win[k1].Update(disabled=False)
-					win["info"+eee].update(os.path.basename(v)+" does not exist.")
-				except:
-					print(os.path.basename(v)+" does not exist.")
 				if os.path.exists(cache_dir+"/safe_temp"):
 					shutil.rmtree(cache_dir+"/safe_temp")
-				return
+				raise RuntimeError(v+" isn't supported.")
 			for k in vae_dict:
 				out_dict={}
 				out_dict["first_stage_model."+k]=vae_dict[k].to(torch.float16)
@@ -291,24 +227,13 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,win=None,token=
 			del vae_dict
 			flush()
 		else:
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update(os.path.basename(v)+" does not exist.")
-			except:
-				print(os.path.basename(v)+" does not exist.")
 			if os.path.exists(cache_dir+"/safe_temp"):
 				shutil.rmtree(cache_dir+"/safe_temp")
-			return
+			raise RuntimeError(v+" does not exist.")
 		
-	try:
-		win["info"+eee].update("making output")
-	except:
-		print("")
-		print("making output")
-	
+	log.stamp("output")
+	if win==1:
+		print("gui:output")
 	save_safe(list(sdxl_data),out_path,cache_dir+"/safe_temp")
 		
 	path=out_path.replace("\\","/")
@@ -329,11 +254,4 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,win=None,token=
 		f.write("seed : "+str(seed)+"\n")
 	f.close()
 	
-	try:
-		win.set_icon(pngbase64=green_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=False)
-		win["info"+eee].update("fin")
-	except:
-		print(out_path)
+	log.stamp("end")

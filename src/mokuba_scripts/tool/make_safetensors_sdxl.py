@@ -13,11 +13,8 @@ from ..common.diff2 import diff2sdxl
 from ..common.save_safe import save_safe
 from ..common.flush import flush
 from ..common.dl import dlc
-from ..common.icon import (
-	green_icon,
-	red_icon
-)
 from .. import cache_dir
+from ..common.func import log_time
 
 eee="_make_safetensors_sdxl"
 
@@ -38,17 +35,9 @@ def zip_ckpt(sd1,sd2):
 			
 	return keys
 
-def makesafe(base_path,loras,ws,out_path,vae,token="",win=None):
-	if win!=None:
-		win.set_icon(pngbase64=red_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=True)
-		
-	try:
-		win["info"+eee].update("make pipe")
-	except:
-		print("make pipe")
+def makesafe(base_path,loras,ws,out_path,vae,token="",win=0):
+	log=log_time("make_safetensors_sdxl")
+	log.stamp(com="start")
 		
 	safe_folder=out_path.removesuffix(os.path.basename(out_path))
 	base_path=str(base_path)
@@ -57,26 +46,13 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=None):
 		ver_id=base_path
 		base_path=safe_folder+base_path+".safetensors"
 		if token=="":
-			try:
-				win["info"+eee].update("civitai token doesn't input.")
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-			except:
-				print("civitai token doesn't input.")
-			return
-		dlc(ver_id,base_path,token)
+			raise RuntimeError("civitai token doesn't input.")
+		log.stamp(com="download ckpt : "+base_path)
+		if win==1:
+			print("gui:download ckpt : "+os.path.basename(base_path))
+		dlc(ver_id,base_path,token,win)
 	if not(os.path.exists(base_path)):
-		try:
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-			win["info"+eee].update(base_path+" does not exist.")
-		except:
-			print(base_path+" does not exist.")
-		return
+		raise RuntimeError(base_path+" does not exist.")
 		
 	vae=str(vae)
 	m=re.match(r"[0-9]+$",vae)
@@ -84,37 +60,16 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=None):
 		ver_id=vae
 		vae=safe_folder+vae+".safetensors"
 		if token=="":
-			try:
-				win["info"+eee].update("civitai token doesn't input.")
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-			except:
-				print("civitai token doesn't input.")
-			return
-		dlc(ver_id,vae,token)
+			raise RuntimeError("civitai token doesn't input.")
+		log.stamp(com="download vae : "+vae)
+		if win==1:
+			print("gui:download vae : "+os.path.basename(vae))
+		dlc(ver_id,vae,token,win)
 	if not(os.path.exists(vae)):
-		try:
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-			win["info"+eee].update(vae+" does not exist.")
-		except:
-			print(vae+" does not exist.")
-		return
+		raise RuntimeError(vae+" does not exist.")
 		
 	if len(loras) != len(ws):
-		try:
-			win["info"+eee].update("number of models must be equal to number of ratios.")
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-		except:
-			print("number of models must be equal to number of ratios.")
-		return
+		raise RuntimeError("number of models must be equal to number of ratios.")
 	for i in range(len(loras)):
 		lora=str(loras[i])
 		m=re.match(r"[0-9]+$",lora)
@@ -123,74 +78,53 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=None):
 			lora=safe_folder+lora+".safetensors"
 			loras[i]=lora
 			if token=="":
-				try:
-					win["info"+eee].update("civitai token doesn't input.")
-					win.set_icon(pngbase64=green_icon)
-					for k1 in win.key_dict:
-						if k1.startswith("RUN"):
-							win[k1].Update(disabled=False)
-				except:
-					print("civitai token doesn't input.")
-				return
-			dlc(ver_id,lora,token)
+				raise RuntimeError("civitai token doesn't input.")
+			log.stamp(com="download lora : "+lora)
+			if win==1:
+				print("gui:download lora : "+os.path.basename(lora))
+			dlc(ver_id,lora,token,win)
 		if not(os.path.exists(lora)):
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update(lora+" does not exist.")
-			except:
-				print(lora+" does not exist.")
-			return
+			raise RuntimeError(lora+" does not exist.")
 	
+	log.stamp("load ckpt : "+base_path)
+	if win==1:
+		print("gui:load ckpt : "+os.path.basename(base_path))
 	try:
 		pipe=mokusdxlpipe()
 		if base_path.endswith(".safetensors"):
-			pipe.from_safe(path=base_path,vae_path=vae)
+			pipe.from_safe(path=base_path)
 		else:
-			pipe.from_folder(path=base_path,vae_path=vae)
+			pipe.from_folder(path=base_path)
 	except:
-		try:
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-			win["info"+eee].update("Unsupported sdxl checkpoint")
-		except:
-			print("Unsupported sdxl checkpoint")
-		return
+		raise RuntimeError("Unsupported sdxl checkpoint")
 	flush()
-
-	try:
-		win["info"+eee].update("merge lora")
-	except:
-		print("merge lora")
+	
+	if vae!="":
+		log.stamp(com="load vae : "+vae)
+		if win==1:
+			print("gui:load vae : "+os.path.basename(vae))
+		try:
+			pipe.load_vae(vae_path=vae)
+		except:
+			raise RuntimeError(vae+" isn't supported.")
 
 	for i in range(len(loras)):
+		log.stamp("load lora : "+loras[i])
+		if win==1:
+			print("gui:load lora : "+os.path.basename(loras[i]))
 		try:
 			pipe.load_lycoris(path=loras[i],weight=ws[i])
 		except:
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-				win["info"+eee].update(loras[i]+" isn't supported.")
-			except:
-				print(loras[i]+" isn't supported.")
-			return
+			raise RuntimeError(loras[i]+" isn't supported.")
 	flush()
 
 	if os.path.exists(cache_dir+"/safe_temp/"):
 		shutil.rmtree(cache_dir+"/safe_temp/")
 	os.mkdir(cache_dir+"/safe_temp/")
 
-	try:
-		win["info"+eee].update("output ckpt file")
-	except:
-		print("output ckpt file")
-
+	log.stamp("output")
+	if win==1:
+		print("gui:output")
 	box=diff2sdxl()
 	sd1=box.pipe(pipe.pipe)
 	if base_path.endswith(".safetensors"):
@@ -201,11 +135,4 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=None):
 	keys=zip_ckpt(sd1,sd2)
 	save_safe(keys,out_path,cache_dir+"/safe_temp/")
 
-	try:
-		win.set_icon(pngbase64=green_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=False)
-		win["info"+eee].update("fin")
-	except:
-		print("fin")
+	log.stamp(com="end")

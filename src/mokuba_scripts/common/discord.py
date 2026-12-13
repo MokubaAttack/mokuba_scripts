@@ -1,7 +1,12 @@
 import os
 import dropbox
 
+from .func import log_time
+from .. import cache_dir
+
 def up_drop(path,path2,url):
+	log=log_time("dropbox_upload")
+	log.stamp("start")
 	dbx=dropbox.Dropbox(
 		oauth2_refresh_token=url[2],
 		app_key=url[0],
@@ -12,6 +17,7 @@ def up_drop(path,path2,url):
 	CHUNK_SIZE = 64 * 1024 * 1024
 	if file_size <= CHUNK_SIZE:
 		dbx.files_upload(f.read(), "/"+path2,mode=dropbox.files.WriteMode("overwrite"))
+		print(f"{f.tell():,}byte")
 	else:
 		upload_session_start_result = dbx.files_upload_session_start(f.read(CHUNK_SIZE))
 		cursor = dropbox.files.UploadSessionCursor(
@@ -36,10 +42,15 @@ def up_drop(path,path2,url):
 					cursor
 				)
 				cursor.offset = f.tell()
+			print(f"\r{f.tell():,}byte",end="")
+		print()
 	f.close()
 	del dbx
+	log.stamp("end")
 	
 def down_drop(path,path2,url):
+	log=log_time("dropbox_download")
+	log.stamp("start")
 	dbx=dropbox.Dropbox(
 		oauth2_refresh_token=url[2],
 		app_key=url[0],
@@ -49,3 +60,6 @@ def down_drop(path,path2,url):
 		os.remove(path2)
 	dbx.files_download_to_file(path2, '/'+path)
 	del dbx
+	file_size = os.path.getsize(path2)
+	print(f"{file_size:,}byte")
+	log.stamp("end")

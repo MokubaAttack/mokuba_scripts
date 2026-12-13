@@ -2,6 +2,7 @@ import os
 import tempfile
 import json
 import FreeSimpleGUI as sg
+from accelerate.commands import accelerate_cli
 
 home_dir=os.environ.get('LOCALAPPDATA',os.path.expanduser("~"))+"/mokuba_config"
 home_dir=home_dir.replace("\\","/")
@@ -22,6 +23,9 @@ if os.path.exists(home_dir+"/token.json"):
 		os.environ["HF_TOKEN"]=sd["huggingface_token"]
 	
 sg.theme('TealMono')
+
+acc_path=accelerate_cli.__file__
+py_path=__file__.replace("\\","/").replace("__init__.py","mokurun.py")
 
 from .common.dl import (
 	dlc,

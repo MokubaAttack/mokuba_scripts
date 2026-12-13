@@ -4,11 +4,13 @@ from safetensors.torch import (
 )
 import torch
 import safetensors
-from ..common.icon import (
-	green_icon,
-	red_icon
+import os
+
+from ..common.func import (
+	str_to_dtype,
+	log_time
 )
-from ..common.func import str_to_dtype
+from .. import cache_dir
 
 choices=[
 	"fp32","fp16","bf16"
@@ -25,36 +27,25 @@ def change_func(
 	new_rank=16,
 	new_conv_rank=None,
 	device=None,
-	win=None
+	win=0
 ):
-	if win!=None:
-		win.set_icon(pngbase64=red_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=True)
-		win["info"+eee].update("changing")
+	log=log_time("change_dim")
+	log.stamp("start")
+
 	merge_dtype = str_to_dtype(precision)
 	save_dtype = str_to_dtype(save_precision)
 	
 	new_conv_rank = new_conv_rank if new_conv_rank is not None else new_rank
 	save_to=path.replace(".safetensors","_cha.safetensors")
+	log.stamp("load : "+path)
+	if win==1:
+		print("gui:load : "+os.path.basename(path))
 	try:
 		f=safetensors.safe_open(p, framework="pt", device="cpu")
 		meta_dict=f.metadata()
 	except:
 		meta_dict={"format":"pt"}
-	try:
-		s=load_file(path)
-	except:
-		try:
-			win.set_icon(pngbase64=green_icon)
-			for k in win.key_dict:
-				if k.startswith("RUN"):
-					win[k].Update(disabled=False)
-			win["info"+eee].update("error : I couldn't load lora.")
-		except:
-			print("error : I couldn't load lora.")
-		return
+	s=load_file(path)
 			
 	keys=list(s)
 	for k in keys:
@@ -69,22 +60,20 @@ def change_func(
 		
 	merged_lora_sd={}
 	keys=list(s)
+	key_count=0
+	key_sum=len(keys)
+	log.stamp("change")
+	if win==1:
+		print("gui:change")
 	for k in keys:
+		key_count=key_count+1
+		print("\rchange : "+str(key_count)+" / "+str(key_sum),end="")
+		if win==1:
+			print("\ngui:change : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_down.weight")):
 			continue
-		try:
-			wa=s.pop(k)
-			wb=s.pop(k.replace(".lora_down.weight",".lora_up.weight"))
-		except:
-			try:
-				win.set_icon(pngbase64=green_icon)
-				for k in win.key_dict:
-					if k.startswith("RUN"):
-						win[k].Update(disabled=False)
-				win["info"+eee].update("error : lora dosen't be supported.")
-			except:
-				print("error : lora dosen't be supported.")
-			return
+		wa=s.pop(k)
+		wb=s.pop(k.replace(".lora_down.weight",".lora_up.weight"))
 		
 		network_dim = wa.size()[0]
 		alpha=s.pop(k.replace(".lora_down.weight",".alpha"),network_dim)
@@ -153,12 +142,10 @@ def change_func(
 		merged_lora_sd[k] = down_weight.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_down.weight",".alpha")]=a.to("cpu").contiguous()
 	
+	print()
+	log.stamp("output")
+	if win==1:
+		print("gui:output")
 	save_file(merged_lora_sd,save_to,metadata=meta_dict)
-	try:
-		win.set_icon(pngbase64=green_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=False)
-		win["info"+eee].update("fin")
-	except:
-		pass
+	log.stamp("end")
+

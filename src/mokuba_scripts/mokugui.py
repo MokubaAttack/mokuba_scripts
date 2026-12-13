@@ -1,10 +1,16 @@
 import FreeSimpleGUI as sg
 import pyperclip
 import tkinter as tk
+import json
+import os
 
 from .common.icon import green_icon
 from .gui.menu import class_box
-from .gui.func import change_window
+from .gui.func import (
+	change_window,
+	tools
+)
+from . import cache_dir
 
 def main():
 	layout=[]
@@ -19,6 +25,38 @@ def main():
 		icon=green_icon,
 		finalize=True
 	)
+
+	if not(os.path.exists(cache_dir+"/window_size.json")):
+		window_size={}
+		for t in tools:
+			change_window(window,t,True)
+			if t=="merge_ckpt_anima":
+				for k1 in [True,False]:
+					dummy={
+						'block_merge_ckpt_anima':k1,
+					}
+					class_box["merge_ckpt_anima"].change_layout(window,dummy,True)
+					window.refresh()
+					t1=t+str(k1)
+					window_size[t1]=window.size
+			elif t=="merge_ckpt_sdxl":
+				for k1 in [True,False]:
+					for k2 in [True,False]:
+						dummy={
+							'block_merge_ckpt_sdxl':k1,
+							'dare_merge_ckpt_sdxl':k2,
+						}
+						class_box["merge_ckpt_sdxl"].change_layout(window,dummy,True)
+						window.refresh()
+						t1=t+str(k1)+str(k2)
+						window_size[t1]=window.size
+			else:
+				window.refresh()
+				window_size[t]=window.size
+		f=open(cache_dir+"/window_size.json","w")
+		json.dump(window_size,f,indent=2)
+		f.close()
+
 	change_window(window,"mokugui",True)
 
 	while True:

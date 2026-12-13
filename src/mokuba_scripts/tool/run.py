@@ -3,15 +3,18 @@ import os
 import datetime
 import subprocess
 import sys
-from accelerate.commands import accelerate_cli
+import re
 
 from ..common.yaml import (
 	mk_yaml,
 	get_dev
 )
-from .. import cache_dir
-from ..common.mk_run import mk_run
-from ..common.func import color_stamp
+from .. import (
+	cache_dir,
+	acc_path,
+	py_path
+)
+from ..common.func import log_time
 
 def mokuani2(
 	loras=[],
@@ -67,6 +70,7 @@ def mokuani2(
 	"shift":shift,
 	"clip_skip":clip_skip,
 	}
+	log=log_time("mokuani")
 	start=os.path.basename(out_folder)
 	if gpu_num==1:
 		params["device"]=get_dev()
@@ -76,14 +80,12 @@ def mokuani2(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	path1=mk_run("anima")
 	path2=mk_yaml(gpu_num)
 	exe_path=sys.executable
 	if gpu_num==1:
-		args=[exe_path,path1]
+		args=[exe_path,py_path,"mokuani"]
 	else:
-		acc_path=accelerate_cli.__file__
-		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",path1]
+		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",py_path,"mokuani"]
 	fe=open(cache_dir+"/error_"+start+".txt","w")
 	fo=open(cache_dir+"/log_"+start+".txt","w")
 	fo.write("input parameters\n")
@@ -101,16 +103,18 @@ def mokuani2(
 		elif line.startswith("Tile "):
 			continue
 		if line!="":
-			color_stamp(line)
-			fo=open(cache_dir+"/log_"+start+".txt","a")
-			fo.write(line+"\n")
-			fo.close()
+			log.run_stamp(line)
+			m1=re.match(r"^.+\s:\s[0-9,]+byte$",line)
+			if m1==None:
+				fo=open(cache_dir+"/log_"+start+".txt","a")
+				fo.write(line+"\n")
+				fo.close()
 		if not line and res.poll() is not None:
 			break
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			color_stamp("error : look at "+cache_dir+"/error_"+start+".txt")
+			log.stamp("error : RuntimeError: look at "+cache_dir+"/error_"+start+".txt")
 		else:
 			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
@@ -193,6 +197,7 @@ def mokusdxl2(
 	"qprompt":qprompt,
 	"qn_prompt":qn_prompt,
 	}
+	log=log_time("mokusdxl")
 	start=os.path.basename(out_folder)
 	if gpu_num==1:
 		params["device"]=get_dev()
@@ -202,14 +207,12 @@ def mokusdxl2(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	path1=mk_run("sdxl")
 	path2=mk_yaml(gpu_num)
 	exe_path=sys.executable
 	if gpu_num==1:
-		args=[exe_path,path1]
+		args=[exe_path,py_path,"mokusdxl"]
 	else:
-		acc_path=accelerate_cli.__file__
-		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",path1]
+		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",py_path,"mokusdxl"]
 	fe=open(cache_dir+"/error_"+start+".txt","w")
 	fo=open(cache_dir+"/log_"+start+".txt","w")
 	fo.write("input parameters\n")
@@ -227,16 +230,18 @@ def mokusdxl2(
 		elif line.startswith("Tile "):
 			continue
 		if line!="":
-			color_stamp(line)
-			fo=open(cache_dir+"/log_"+start+".txt","a")
-			fo.write(line+"\n")
-			fo.close()
+			log.run_stamp(line)
+			m1=re.match(r"^.+\s:\s[0-9,]+byte$",line)
+			if m1==None:
+				fo=open(cache_dir+"/log_"+start+".txt","a")
+				fo.write(line+"\n")
+				fo.close()
 		if not line and res.poll() is not None:
 			break
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			color_stamp("error : look at "+cache_dir+"/error_"+start+".txt")
+			log.stamp("error : RuntimeError: look at "+cache_dir+"/error_"+start+".txt")
 		else:
 			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:
@@ -319,6 +324,7 @@ def mokusd2(
 	"qprompt":qprompt,
 	"qn_prompt":qn_prompt,
 	}
+	log=log_time("mokusd")
 	start=os.path.basename(out_folder)
 	if gpu_num==1:
 		params["device"]=get_dev()
@@ -328,14 +334,12 @@ def mokusd2(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	path1=mk_run("sd")
 	path2=mk_yaml(gpu_num)
 	exe_path=sys.executable
 	if gpu_num==1:
-		args=[exe_path,path1]
+		args=[exe_path,py_path,"mokusd"]
 	else:
-		acc_path=accelerate_cli.__file__
-		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",path1]
+		args=[exe_path,acc_path,"launch","--config_file",path2,"--main_process_port","0",py_path,"mokusd"]
 	fe=open(cache_dir+"/error_"+start+".txt","w")
 	fo=open(cache_dir+"/log_"+start+".txt","w")
 	fo.write("input parameters\n")
@@ -353,16 +357,18 @@ def mokusd2(
 		elif line.startswith("Tile "):
 			continue
 		if line!="":
-			color_stamp(line)
-			fo=open(cache_dir+"/log_"+start+".txt","a")
-			fo.write(line+"\n")
-			fo.close()
+			log.run_stamp(line)
+			m1=re.match(r"^.+\s:\s[0-9,]+byte$",line)
+			if m1==None:
+				fo=open(cache_dir+"/log_"+start+".txt","a")
+				fo.write(line+"\n")
+				fo.close()
 		if not line and res.poll() is not None:
 			break
 	fe.close()
 	if code!=gpu_num:
 		if gui:
-			color_stamp("error : look at "+cache_dir+"/error_"+start+".txt")
+			log.stamp("error : RuntimeError: look at "+cache_dir+"/error_"+start+".txt")
 		else:
 			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
 	else:

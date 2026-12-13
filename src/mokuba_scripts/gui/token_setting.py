@@ -1,7 +1,7 @@
 import json
 import FreeSimpleGUI as sg
 import os
-from ..common.icon import green_icon
+
 from .. import (
 	home_dir,
 	cache_dir

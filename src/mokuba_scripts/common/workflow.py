@@ -1,11 +1,8 @@
-import torch
 import os
-import math
-from diffusers.utils import make_image_grid
-from PIL import Image
 import shutil
 import re
 from accelerate import PartialState
+from lycoris import logger
 
 from ..anima.mokuanipipe import mokuanipipe
 from ..sd.mokusdxlpipe import (
@@ -78,6 +75,7 @@ def mokuani(
 		is_main_process=True
 	log=log_time("mokuani:"+str(process_ind))
 	log.stamp(com="start")
+	logger.name="lycoris:"+str(process_ind)
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -88,7 +86,7 @@ def mokuani(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeError("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			log.stamp(com="download ckpt : "+base_safe)
@@ -101,7 +99,7 @@ def mokuani(
 		return
 
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
+		raise RuntimeError("the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -111,7 +109,7 @@ def mokuani(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				log.stamp(com="download lora : "+line)
@@ -122,9 +120,13 @@ def mokuani(
 			distributed_state.destroy_process_group()
 		log.stamp(com="end")
 		return
-
+		
+	if device==None:
+		distributed_state.wait_for_everyone()
 	pipe=mokuanipipe()
 	log.stamp(com="load ckpt : "+base_safe)
+	if not(os.path.exists(home_dir+"/AnimaBaseV1")) and is_main_process:
+		log.stamp(com="download anima base data : circlestone-labs/Anima-Base-v1.0-Diffusers")
 	if base_safe.endswith(".safetensors"):
 		pipe.from_safe(path=base_safe,torch_dtype=dtype,device=distributed_state)
 	else:
@@ -308,6 +310,7 @@ def mokusdxl(
 		is_main_process=True
 	log=log_time("mokusdxl:"+str(process_ind))
 	log.stamp(com="start")
+	logger.name="lycoris:"+str(process_ind)
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -318,7 +321,7 @@ def mokusdxl(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeError("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			log.stamp(com="download ckpt : "+base_safe)
@@ -337,7 +340,7 @@ def mokusdxl(
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
 		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeError("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
 			log.stamp(com="download vae : "+vae_safe)
@@ -350,7 +353,7 @@ def mokusdxl(
 		return
 
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
+		raise RuntimeError("the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -360,7 +363,7 @@ def mokusdxl(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				log.stamp(com="download lora : "+line)
@@ -381,7 +384,7 @@ def mokusdxl(
 			pos_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				log.stamp(com="download pos_embed : "+line)
@@ -402,7 +405,7 @@ def mokusdxl(
 			neg_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				log.stamp(com="download neg_embed : "+line)
@@ -415,8 +418,11 @@ def mokusdxl(
 		return
 				
 	if mode!=0 and mode!=1 and ccs!=0 and is_main_process:
+		log.stamp(com="download controlnet : OzzyGT/SDXL_Controlnet_Tile_Realistic")
 		check_control_sdxl()
-
+		
+	if device==None:
+		distributed_state.wait_for_everyone()
 	pipe=mokusdxlpipe()
 	log.stamp(com="load ckpt : "+base_safe)
 	if base_safe.endswith(".safetensors"):
@@ -689,6 +695,7 @@ def mokusd(
 		is_main_process=True
 	log=log_time("mokusd:"+str(process_ind))
 	log.stamp(com="start")
+	logger.name="lycoris:"+str(process_ind)
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -699,7 +706,7 @@ def mokusd(
 		base_safe=safe_folder+"ckpt/"+base_safe+".safetensors"
 		if not(os.path.exists(base_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeError("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"ckpt")):
 				os.makedirs(safe_folder+"ckpt")
 			log.stamp(com="download ckpt : "+base_safe)
@@ -718,7 +725,7 @@ def mokusd(
 		vae_safe=safe_folder+"vae/"+vae_safe+".safetensors"
 		if not(os.path.exists(vae_safe)) and is_main_process:
 			if token=="":
-				raise RuntimeWarning("civitai token doesn't input.")
+				raise RuntimeError("civitai token doesn't input.")
 			if not(os.path.exists(safe_folder+"vae")):
 				os.makedirs(safe_folder+"vae")
 			log.stamp(com="download vae : "+line)
@@ -731,7 +738,7 @@ def mokusd(
 		return
 	
 	if len(loras)!=len(lora_weights):
-		raise RuntimeWarning("the number of lora does not equal the number of lora weight.")
+		raise RuntimeError("the number of lora does not equal the number of lora weight.")
 	for i,line in enumerate(loras):
 		line=str(line)
 		m=re.match(r"[0-9]+$",line)
@@ -741,7 +748,7 @@ def mokusd(
 			loras[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"lora")):
 					os.makedirs(safe_folder+"lora")
 				log.stamp(com="download lora : "+line)
@@ -762,7 +769,7 @@ def mokusd(
 			pos_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				log.stamp(com="download pos_embed : "+line)
@@ -783,7 +790,7 @@ def mokusd(
 			neg_emb[i]=line
 			if not(os.path.exists(line)) and is_main_process:
 				if token=="":
-					raise RuntimeWarning("civitai token doesn't input.")
+					raise RuntimeError("civitai token doesn't input.")
 				if not(os.path.exists(safe_folder+"embed")):
 					os.makedirs(safe_folder+"embed")
 				log.stamp(com="download neg_embed : "+line)
@@ -796,8 +803,11 @@ def mokusd(
 		return
 				
 	if mode!=0 and mode!=1 and ccs!=0 and is_main_process:
+		log.stamp(com="download controlnet : lllyasviel/control_v11f1e_sd15_tile")
 		check_control_sd()
 
+	if device==None:
+		distributed_state.wait_for_everyone()
 	pipe=mokusdpipe()
 	log.stamp(com="load ckpt : "+base_safe)
 	if base_safe.endswith(".safetensors"):
