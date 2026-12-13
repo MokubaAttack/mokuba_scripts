@@ -5,11 +5,10 @@ import re
 
 from ..common.diff2 import diff2sdxl
 from ..common.dl import dlc
-from ..common.icon import (
-	green_icon,
-	red_icon
+from ..common.func import (
+	str_to_dtype,
+	log_time
 )
-from ..common.func import str_to_dtype
 from .. import cache_dir
 
 CLAMP_QUANTILE=0.99
@@ -26,24 +25,14 @@ def mergelora(
 	save_to=None,
 	meta_dict=None,
 	dof=False,
-	win=None,
 	token="",
+	win=0,
 ):
-	if win!=None:
-		win.set_icon(pngbase64=red_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=True)
+	log=log_time("merge_lora_sdxl")
+	log.stamp(com="start")
+
 	if len(loras) != len(weights):
-		try:
-			win["info"+eee].update("number of models must be equal to number of ratios.")
-			win.set_icon(pngbase64=green_icon)
-			for k1 in win.key_dict:
-				if k1.startswith("RUN"):
-					win[k1].Update(disabled=False)
-		except:
-			print("number of models must be equal to number of ratios.")
-		return
+		raise RuntimeError("number of models must be equal to number of ratios.")
 
 	merge_dtype = str_to_dtype(precision)
 	save_dtype = str_to_dtype(save_precision)
@@ -61,27 +50,19 @@ def mergelora(
 			lora=safe_folder+lora+".safetensors"
 			loras[i]=lora
 			if token=="":
-				try:
-					win["info"+eee].update("civitai token doesn't input.")
-					win.set_icon(pngbase64=green_icon)
-					for k1 in win.key_dict:
-						if k1.startswith("RUN"):
-							win[k1].Update(disabled=False)
-				except:
-					print("civitai token doesn't input.")
-				return
-			dlc(ver_id,lora,token)
+				raise RuntimeError("civitai token doesn't input.")
+			log.stamp(com="download lora : "+lora)
+			if win==1:
+				print("gui:download lora : "+os.path.basename(lora))
+			dlc(ver_id,lora,token,win)
+		if not(os.path.exists(lora)):
+			raise RuntimeError(lora+" does not exist.")
+		log.stamp(com="load lora : "+lora)
+		if win==1:
+			print("gui:load lora : "+lora)
 		sd=box.lora(lora)
 		if sd=={}:
-			try:
-				win["info"+eee].update(os.path.basename(lora)+" isn't supported.")
-				win.set_icon(pngbase64=green_icon)
-				for k1 in win.key_dict:
-					if k1.startswith("RUN"):
-						win[k1].Update(disabled=False)
-			except:
-				print(os.path.basename(lora)+" isn't supported.")
-			return
+			raise RuntimeError(lora+" isn't supported.")
 		sds.append(sd)
 		keys=keys+list(sd)
 
@@ -90,18 +71,14 @@ def mergelora(
 	key_count=0
 	merged_lora_sd={}
 
-	if win==None:
-		print("svd")
-
+	log.stamp("svd")
+	if win==1:
+		print("gui:svd")
 	for k in keys:
 		key_count=key_count+1
-		try:
-			if win!=None:
-				win["info"+eee].update("svd : "+str(key_count)+"/"+str(key_sum))
-			else:
-				print("\r"+str(key_count)+"/"+str(key_sum),end="")
-		except:
-			print("\r"+str(key_count)+"/"+str(key_sum),end="")
+		print("\rsvd : "+str(key_count)+" / "+str(key_sum),end="")
+		if win==1:
+			print("\ngui:svd : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_down.weight")):
 			continue
 
@@ -111,17 +88,6 @@ def mergelora(
 				continue
 			wa=sds[i].pop(k)
 			wb=sds[i].pop(k.replace(".lora_down.weight",".lora_up.weight"))
-			if torch.any(torch.isnan(wa)) or torch.any(torch.isnan(wb)):
-				try:
-					win["info"+eee].update(os.path.basename(loras[i])+" has nan.")
-					win.set_icon(pngbase64=green_icon)
-					for k1 in win.key_dict:
-						if k1.startswith("RUN"):
-							win[k1].Update(disabled=False)
-				except:
-					print("")
-					print(os.path.basename(loras[i])+" has nan.")
-				return
 
 			network_dim = wa.size()[0]
 			alpha=sds[i].pop(k.replace(".lora_down.weight",".alpha"),network_dim)
@@ -200,6 +166,10 @@ def mergelora(
 		merged_lora_sd[k] = down_weight.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_down.weight",".alpha")]=a.to("cpu").contiguous()
 
+	print()
+	log.stamp("output")
+	if win==1:
+		print("gui:output")
 	if isinstance(meta_dict, dict):
 		save_file(merged_lora_sd,save_to,metadata=meta_dict)
 	else:
@@ -210,12 +180,5 @@ def mergelora(
 			path=lora.replace("\\","/")
 			path=path.split("/")[-1]
 			os.remove(cache_dir+"/"+path+".txt")
-	try:
-		win["info"+eee].update("fin")
-		win.set_icon(pngbase64=green_icon)
-		for k1 in win.key_dict:
-			if k1.startswith("RUN"):
-				win[k1].Update(disabled=False)
-	except:
-		print("")
-		print("fin")
+
+	log.stamp("end")

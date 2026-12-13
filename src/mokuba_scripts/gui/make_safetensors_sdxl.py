@@ -1,14 +1,88 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
+import subprocess
+import sys
 
-from ..tool.make_safetensors_sdxl import (
-	makesafe,
-	eee
+from ..tool.make_safetensors_sdxl import eee
+from ..common.icon import (
+	green_icon,
+	red_icon
 )
-from .. import home_dir
+from .. import (
+	home_dir,
+	cache_dir,
+	py_path
+)
+from ..common.func import (
+	log_time,
+	get_error
+)
 
 class make_safetensors_sdxl:
+	def run(self,base_path,loras,ws,out_path,vae,token,win):
+		log=log_time("make_safetensors_sdxl")
+		win.set_icon(pngbase64=red_icon)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=True)
+		params={
+			"base_path":base_path,
+			"loras":loras,
+			"ws":ws,
+			"out_path":out_path,
+			"vae":vae,
+			"token":token,
+			"win":1,
+		}
+		f=open(cache_dir+"/params.json","w")
+		json.dump(params,f,indent=2)
+		f.close()
+		
+		exe_path=sys.executable
+		args=[exe_path,py_path,"make_safetensors_sdxl"]
+		fe=open(cache_dir+"/error"+eee+".txt","w")
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		code=0
+		while True:
+			line=res.stdout.readline()
+			line=line.strip()
+			if line=="end_mokuba_scripts":
+				code+=1
+				continue
+			if line!="":
+				if line.startswith("gui:"):
+					try:
+						win["info"+eee].update(line.removeprefix("gui:"))
+					except:
+						pass
+				else:
+					log.run_stamp(line)
+			if not line and res.poll() is not None:
+				break
+		fe.close()
+		if code!=1:
+			log.stamp("error : "+get_error(cache_dir+"/error"+eee+".txt"))
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
+		else:
+			try:
+				win["info"+eee].update("fin")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
+		if os.path.exists(cache_dir+"/params.json"):
+			os.remove(cache_dir+"/params.json")
 	def layout(self):
 		keys=[
 			'ckpt','vae','lora1','lora2','lora3',"out",'w1','w2','w3'
@@ -87,7 +161,7 @@ class make_safetensors_sdxl:
 				t=""
 
 			if base_safe!="" and out_safe!="":
-				self.thread1 = threading.Thread(target=makesafe,args=(base_safe,loras,weights,out_safe,vae_safe,t,window))
+				self.thread1 = threading.Thread(target=self.run,args=(base_safe,loras,weights,out_safe,vae_safe,t,window))
 				self.thread1.start()
 		return self,False
 					

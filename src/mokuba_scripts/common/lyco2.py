@@ -13,7 +13,7 @@ from lycoris.modules.ia3 import IA3Module
 from lycoris.modules.tlora import TLoraModule
 from safetensors.torch import load_file
 
-from ..common.keys import (
+from .keys import (
 	anima,
 	sdxl,
 	sdkeys

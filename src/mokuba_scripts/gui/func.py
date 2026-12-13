@@ -4,7 +4,10 @@ import FreeSimpleGUI as sg
 import pyperclip
 import tkinter as tk
 
-from .. import home_dir
+from .. import (
+	home_dir,
+	cache_dir
+)
 
 tools=[
 	"mokugui",
@@ -43,7 +46,13 @@ def change_window(window,show,ini=False):
 	window["fix_mokugui"].unhide_row()
 	if ini:
 		window.move(x=0,y=0)
-
+	else:
+		if not(show in ["merge_ckpt_anima","merge_ckpt_sdxl"]):
+			f=open(cache_dir+"/window_size.json","r")
+			window_size=json.load(f)
+			f.close()
+			window.set_size(window_size[show])
+	
 eee1="_check_civitai"
 eee2="_check_kaggle"
 			

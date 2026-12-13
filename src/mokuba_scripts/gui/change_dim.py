@@ -1,14 +1,91 @@
 import FreeSimpleGUI as sg
 import threading
+import sys
+import subprocess
+import os
+import json
 
 from ..tool.change_dim import (
-	change_func,
 	choices,
 	eee
 )
-from .. import home_dir
+from .. import (
+	home_dir,
+	cache_dir,
+	py_path
+)
+from ..common.func import (
+	log_time,
+	get_error
+)
+from ..common.icon import (
+	green_icon,
+	red_icon
+)
 
 class change_dim:
+	def run(self,path,precision,save_precision,new_rank,new_conv_rank,device,win):
+		log=log_time("change_dim")
+		win["info"+eee].update("change")
+		win.set_icon(pngbase64=red_icon)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=True)
+				
+		params={
+			"path":path,
+			"precision":precision,
+			"save_precision":save_precision,
+			"new_rank":new_rank,
+			"new_conv_rank":new_conv_rank,
+			"device":device,
+			"win":1
+		}
+		f=open(cache_dir+"/params.json","w")
+		json.dump(params,f,indent=2)
+		f.close()
+
+		exe_path=sys.executable
+		args=[exe_path,py_path,"change_dim"]
+		fe=open(cache_dir+"/error"+eee+".txt","w")
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		code=0
+		while True:
+			line=res.stdout.readline()
+			line=line.strip()
+			if line=="end_mokuba_scripts":
+				code+=1
+				continue
+			if line!="":
+				if line.startswith("gui:"):
+					try:
+						win["info"+eee].update(line.removeprefix("gui:"))
+					except:
+						pass
+				else:
+					log.run_stamp(line)
+			if not line and res.poll() is not None:
+				break
+		fe.close()
+		if code!=1:
+			log.stamp("error : "+get_error(cache_dir+"/error"+eee+".txt"))
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
+		else:
+			try:
+				win["info"+eee].update("fin")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
 	def layout(self):
 		keys=['ckpt',"dim"]
 		grp_rclick_menu={}
@@ -49,7 +126,7 @@ class change_dim:
 						dim=8
 				except:
 					dim=8
-				self.thread1 = threading.Thread(target=change_func,args=(values["ckpt"+eee],"fp32",values["dtype"+eee],dim,None,None,window))
+				self.thread1 = threading.Thread(target=self.run,args=(values["ckpt"+eee],"fp32",values["dtype"+eee],dim,None,None,window))
 				self.thread1.start()
 		return self,False
 		

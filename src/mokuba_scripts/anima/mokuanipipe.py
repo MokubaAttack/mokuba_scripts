@@ -23,7 +23,6 @@ from .. import (
 	home_dir,
 	cache_dir
 )
-from ..common.func import log_time
 
 txt2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","shift","cl"]
 img2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","ds","shift","cl"]
@@ -198,7 +197,7 @@ class mokuanipipe:
 		transformer_sd,text_conditioner_sd,text_encoder_sd=lyco2anima(path) 
 
 		if transformer_sd=={} and text_encoder_sd=={} and text_conditioner_sd=={}:
-			raise RuntimeWarning(log_time()+path+" isn't supported.")
+			raise RuntimeWarning(path+" isn't supported.")
 		if transformer_sd!={} and trans:
 			wrapper, _ = create_lycoris_from_weights(multiplier=1.0,file="dummy.safetensors",module=self.pipe.transformer, weights_sd=transformer_sd)
 			wrapper.merge_to(weight=weight)

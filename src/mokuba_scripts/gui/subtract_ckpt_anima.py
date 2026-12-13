@@ -1,14 +1,89 @@
 import threading
 import FreeSimpleGUI as sg
 import json
+import os
+import subprocess
+import sys
 
-from ..tool.subtract_ckpt_anima import (
-	subtractckpt,
-	eee
+from ..tool.subtract_ckpt_anima import eee
+from ..common.icon import (
+	green_icon,
+	red_icon
 )
-from .. import home_dir
+from .. import (
+	home_dir,
+	cache_dir,
+	py_path
+)
+from ..common.func import (
+	log_time,
+	get_error
+)
 
 class subtract_ckpt_anima:
+	def run(self,ckpts,dim,trans,teco,teen,out_path,token,win):
+		log=log_time("subtract_ckpt_anima")
+		win.set_icon(pngbase64=red_icon)
+		for k in win.key_dict:
+			if k.startswith("RUN"):
+				win[k].Update(disabled=True)
+		params={
+			"ckpts":ckpts,
+			"dim":dim,
+			"out_path":out_path,
+			"trans":trans,
+			"teco":teco,
+			"teen":teen,
+			"token":token,
+			"win":1,
+		}
+		f=open(cache_dir+"/params.json","w")
+		json.dump(params,f,indent=2)
+		f.close()
+		
+		exe_path=sys.executable
+		args=[exe_path,py_path,"subtract_ckpt_anima"]
+		fe=open(cache_dir+"/error"+eee+".txt","w")
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		code=0
+		while True:
+			line=res.stdout.readline()
+			line=line.strip()
+			if line=="end_mokuba_scripts":
+				code+=1
+				continue
+			if line!="":
+				if line.startswith("gui:"):
+					try:
+						win["info"+eee].update(line.removeprefix("gui:"))
+					except:
+						pass
+				else:
+					log.run_stamp(line)
+			if not line and res.poll() is not None:
+				break
+		fe.close()
+		if code!=1:
+			log.stamp("error : "+get_error(cache_dir+"/error"+eee+".txt"))
+			try:
+				win["info"+eee].update("error")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
+		else:
+			try:
+				win["info"+eee].update("fin")
+				win.set_icon(pngbase64=green_icon)
+				for k in win.key_dict:
+					if k.startswith("RUN"):
+						win[k].Update(disabled=False)
+			except:
+				pass
+		if os.path.exists(cache_dir+"/params.json"):
+			os.remove(cache_dir+"/params.json")
 	def layout(self):
 		keys=["ckpt1","ckpt2","out","dim"]
 	
@@ -70,7 +145,7 @@ class subtract_ckpt_anima:
 				except:
 					token=""
 				
-				self.thread1 = threading.Thread(target=subtractckpt,args=(paths,dim,trans_out,teco_out,teen_out,out_path,window,token))
+				self.thread1 = threading.Thread(target=self.run,args=(paths,dim,trans_out,teco_out,teen_out,out_path,window,token))
 				self.thread1.start()
 		return self,False
 		
