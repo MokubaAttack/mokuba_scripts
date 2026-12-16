@@ -44,9 +44,7 @@ def change_window(window,show,ini=False):
 			window[tool].hide_row()
 	window["fix_mokugui"].hide_row()
 	window["fix_mokugui"].unhide_row()
-	if ini:
-		window.move(x=0,y=0)
-	else:
+	if not(ini):
 		if not(show in ["merge_ckpt_anima","merge_ckpt_sdxl"]):
 			f=open(cache_dir+"/window_size.json","r")
 			window_size=json.load(f)

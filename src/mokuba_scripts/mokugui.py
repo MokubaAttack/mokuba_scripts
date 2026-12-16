@@ -27,6 +27,9 @@ def main():
 	)
 
 	if not(os.path.exists(cache_dir+"/window_size.json")):
+		win_x,win_y=window.get_screen_dimensions()
+		window.move(x=win_x+10,y=win_y+10)
+		
 		window_size={}
 		for t in tools:
 			change_window(window,t,True)
@@ -57,7 +60,8 @@ def main():
 		json.dump(window_size,f,indent=2)
 		f.close()
 
-	change_window(window,"mokugui",True)
+	change_window(window,"mokugui")
+	window.move_to_center()
 
 	while True:
 		event, values = window.read()
