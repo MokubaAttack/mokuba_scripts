@@ -40,7 +40,7 @@ class imgup:
 		exe_path=sys.executable
 		args=[exe_path,py_path,"imgup"]
 		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 		code=0
 		while True:
 			line=res.stdout.readline()

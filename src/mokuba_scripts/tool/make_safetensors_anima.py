@@ -159,9 +159,9 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=0):
 			raise RuntimeError(loras[i]+" isn't supported.")
 	flush()
 
-	if os.path.exists(cache_dir+"/safe_temp/"):
-		shutil.rmtree(cache_dir+"/safe_temp/")
-	os.mkdir(cache_dir+"/safe_temp/")
+	if os.path.exists(cache_dir+"/safe_temp"):
+		shutil.rmtree(cache_dir+"/safe_temp")
+	os.mkdir(cache_dir+"/safe_temp")
 
 	log.stamp("output")
 	if win==1:
@@ -171,6 +171,6 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=0):
 	else:
 		transformer_sd,text_conditioner_sd,text_encoder_sd,vae_sd,_=folder2diff(path=base_path)
 	keys=zip_ckpt(pipe.pipe,transformer_sd,text_conditioner_sd,text_encoder_sd,vae_sd,ff)
-	save_safe(keys,out_path,cache_dir+"/safe_temp/")
+	save_safe(keys,out_path,cache_dir+"/safe_temp")
 
 	log.stamp("end")

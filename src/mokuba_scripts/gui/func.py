@@ -4,10 +4,7 @@ import FreeSimpleGUI as sg
 import pyperclip
 import tkinter as tk
 
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import config_dir
 
 tools=[
 	"mokugui",
@@ -46,7 +43,7 @@ def change_window(window,show,ini=False):
 	window["fix_mokugui"].unhide_row()
 	if not(ini):
 		if not(show in ["merge_ckpt_anima","merge_ckpt_sdxl"]):
-			f=open(cache_dir+"/window_size.json","r")
+			f=open(config_dir+"/window_size.json","r")
 			window_size=json.load(f)
 			f.close()
 			window.set_size(window_size[show])
@@ -56,9 +53,9 @@ eee2="_check_kaggle"
 			
 class check_civitai:
 	def check(self):
-		if not(os.path.exists(home_dir+"/token.json")):
+		if not(os.path.exists(config_dir+"/token.json")):
 			return False
-		with open(home_dir+"/token.json","r") as f:
+		with open(config_dir+"/token.json","r") as f:
 			d = json.load(f)
 		if not("civitai_token" in d):
 			return False
@@ -88,13 +85,13 @@ class check_civitai:
 		if event == sg.WINDOW_CLOSED or event=="EXIT"+eee1:
 			return self,True
 		elif event=="SAVE"+eee1:
-			if not(os.path.exists(home_dir+"/token.json")):
+			if not(os.path.exists(config_dir+"/token.json")):
 				d={"civitai_token":values["token"+eee1]}
 			else:
-				with open(home_dir+"/token.json","r") as f:
+				with open(config_dir+"/token.json","r") as f:
 					d = json.load(f)
 				d["civitai_token"]=values["token"+eee1]
-			with open(home_dir+"/token.json", 'w') as f:
+			with open(config_dir+"/token.json", 'w') as f:
 				json.dump(d, f, indent=2)
 			return self,values["token"+eee1]
 		elif "-copy-" in event:
@@ -128,9 +125,9 @@ class check_civitai:
 
 class check_kaggle:
 	def check(self):
-		if not(os.path.exists(home_dir+"/token.json")):
+		if not(os.path.exists(config_dir+"/token.json")):
 			return False
-		with open(home_dir+"/token.json","r") as f:
+		with open(config_dir+"/token.json","r") as f:
 			d = json.load(f)
 		if not("kaggle_token" in d) or not("kaggle_username" in d):
 			return False
@@ -161,17 +158,17 @@ class check_kaggle:
 		if event == sg.WINDOW_CLOSED or event=="EXIT"+eee2:
 			return self,True
 		elif event=="SAVE"+eee2:
-			if not(os.path.exists(home_dir+"/token.json")):
+			if not(os.path.exists(config_dir+"/token.json")):
 				d={
 					"kaggle_token":values["token"+eee2],
 					"kaggle_username":values["Username"+eee2],
 				}
 			else:
-				with open(home_dir+"/token.json","r") as f:
+				with open(config_dir+"/token.json","r") as f:
 					d = json.load(f)
 				d["kaggle_token"]=values["token"+eee2]
 				d["kaggle_username"]=values["Username"+eee2]
-			with open(home_dir+"/token.json", 'w') as f:
+			with open(config_dir+"/token.json", 'w') as f:
 				json.dump(d, f, indent=2)
 			return self,(values["token"+eee2],values["Username"+eee2])
 		elif "-copy-" in event:

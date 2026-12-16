@@ -10,7 +10,7 @@ from .gui.func import (
 	change_window,
 	tools
 )
-from . import cache_dir
+from . import config_dir
 
 def main():
 	layout=[]
@@ -26,7 +26,7 @@ def main():
 		finalize=True
 	)
 
-	if not(os.path.exists(cache_dir+"/window_size.json")):
+	if not(os.path.exists(config_dir+"/window_size.json")):
 		win_x,win_y=window.get_screen_dimensions()
 		window.move(x=win_x+10,y=win_y+10)
 		
@@ -56,7 +56,7 @@ def main():
 			else:
 				window.refresh()
 				window_size[t]=window.size
-		f=open(cache_dir+"/window_size.json","w")
+		f=open(config_dir+"/window_size.json","w")
 		json.dump(window_size,f,indent=2)
 		f.close()
 

@@ -13,6 +13,7 @@ from ..common.icon import (
 from .. import (
 	home_dir,
 	cache_dir,
+	config_dir,
 	py_path
 )
 from ..common.func import (
@@ -46,7 +47,7 @@ class merge_lora_anima2:
 		exe_path=sys.executable
 		args=[exe_path,py_path,"merge_lora_anima2"]
 		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 		code=0
 		while True:
 			line=res.stdout.readline()
@@ -155,7 +156,7 @@ class merge_lora_anima2:
 				meta["weight"]=str(weights).replace("[","").replace("]","").replace(" ","")
 				
 				try:
-					with open(home_dir+"/token.json","r") as f:
+					with open(config_dir+"/token.json","r") as f:
 						d = json.load(f)
 					token=d["civitai_token"]
 				except:

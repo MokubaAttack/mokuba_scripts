@@ -1,60 +1,76 @@
 from datetime import datetime
-from colorama import (
-	init,
-	Fore
-)
+from colorama import Fore
 import re
-
-init(autoreset=True)
+import os
 
 class log_time:
 	def __init__(self,tool):
 		self.tool=tool
 		self.printend="\n"
+		
+		value=os.environ.get("stamp_color","1")
+		if value=="1":
+			self.color={
+				"red":Fore.RED,
+				"green":Fore.GREEN,
+				"reset":Fore.RESET,
+				"cyan":Fore.CYAN,
+			}
+		else:
+			self.color={
+				"red":"",
+				"green":"",
+				"reset":"",
+				"cyan":"",
+			}
 	def stamp(self,com):
 		s=""
 		n=datetime.now()
 		m2=re.match(r"(.+)\s:\s(.+)",com)
 		if m2!=None:
 			if m2.group(1)=="error":
-				com=Fore.RED+m2.group(2)
+				com=self.color["red"]+m2.group(2)+self.color["reset"]
 			else:
-				com=Fore.GREEN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
+				com=self.color["green"]+m2.group(1)+self.color["reset"]+" : "+m2.group(2)
 		elif com=="start":
 			self.start=round(n.timestamp())
-			com=Fore.CYAN+"start"
+			com=self.color["cyan"]+"start"+self.color["reset"]
 		elif com=="end":
 			self.end=round(n.timestamp())
 			need=self.end-self.start
 			need_min=int(need/60)
 			need_sec=need-60*need_min
-			com=Fore.CYAN+"end"+" "+str(need_min)+"min"+str(need_sec)+"sec"
+			com=self.color["cyan"]+"end"+" "+str(need_min)+"min"+str(need_sec)+"sec"+self.color["reset"]
 		else:
-			com=Fore.GREEN+com
+			com=self.color["green"]+com+self.color["reset"]
 		if self.printend=="":
 			s="\n"
-		print(s+n.strftime("%Y/%m/%d %H:%M:%S")+"|["+self.tool+"] "+com)
+		output=s+n.strftime("%Y/%m/%d %H:%M:%S")+"|["+self.tool+"] "+com
+		print(output,flush=True)
 	def run_stamp(self,com):
 		s=""
 		m1=re.match(r"([0-9]+/[0-9]+/[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|\[.+\]\s)(.+)",com)
+		m3=re.match(r"([0-9]+-[0-9]+-[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|\[lycoris:[0-9]+\])-INFO:\s(.+)",com)
 		if m1!=None:
 			m2=re.match(r"(.+)\s:\s(.+)",m1.group(2))
 			if m2!=None:
 				com=m1.group(1)+Fore.GREEN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
 			elif m1.group(2).startswith("start") or m1.group(2).startswith("end"):
-				com=m1.group(1)+Fore.CYAN+m1.group(2)
+				com=m1.group(1)+Fore.CYAN+m1.group(2)+Fore.RESET
 			else:
-				com=m1.group(1)+Fore.GREEN+m1.group(2)
-		m1=re.match(r"^.+\s:\s[0-9,]+byte$",com)
+				com=m1.group(1)+Fore.GREEN+m1.group(2)+Fore.RESET
+		elif m3!=None:
+			com=m3.group(1).replace("-","/")+" "+Fore.GREEN+"INFO"+Fore.RESET+" : "+m3.group(2)
 		m2=re.match(r"^.+\s:\s[0-9]+\s/\s[0-9]+$",com)
-		if m1!=None or m2!=None:
+		if m2!=None:
 			s="\r"
 			self.printend=""
 		elif self.printend=="":
 			self.printend="\n"
 			s="\n"
-		print(s+com,end=self.printend)
-	
+		output=s+com
+		print(output,end=self.printend,flush=True)
+		
 import torch
 
 def str_to_dtype(p):

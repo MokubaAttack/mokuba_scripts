@@ -10,7 +10,6 @@ from ..common.func import (
 	str_to_dtype,
 	log_time
 )
-from .. import cache_dir
 
 choices=[
 	"fp32","fp16","bf16"

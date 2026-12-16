@@ -7,7 +7,10 @@ from ..common.metadata import (
 	plus_meta,
 	read_meta
 )
-from .. import home_dir
+from .. import (
+	home_dir,
+	config_dir
+)
 
 eee="_plus_metadata"
 
@@ -37,7 +40,7 @@ class plus_metadata:
 		"cont":"",
 		"shift":"",
 	}
-	default_json=home_dir+"/metadata_default.json"
+	default_json=config_dir+"/metadata_default.json"
 	
 	keys=[
 		"input","pr","ne","st","sa1","cf","se","cl","ckpt","lora1","lora2","lora3","lora4","embed1","embed2","embed3","embed4","w1","w2","w3","w4","vae","hu","hs","hum","ds","sa2","tu","tum","up","cont","ccs","shift"

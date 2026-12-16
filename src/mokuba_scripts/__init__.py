@@ -3,20 +3,27 @@ import tempfile
 import json
 import FreeSimpleGUI as sg
 from accelerate.commands import accelerate_cli
+import sys
+import subprocess
 
-home_dir=os.environ.get('LOCALAPPDATA',os.path.expanduser("~"))+"/mokuba_config"
+home_dir=os.environ.get('LOCALAPPDATA',os.path.expanduser("~"))+"/mokuba_home"
 home_dir=home_dir.replace("\\","/")
+config_dir=home_dir+"/.config"
 cache_dir=tempfile.gettempdir()+"/mokuba_cache"
 cache_dir=cache_dir.replace("\\","/")
 
 os.environ["HF_HOME"]=cache_dir
 if not(os.path.exists(cache_dir)):
 	os.mkdir(cache_dir)
-	
 if not(os.path.exists(home_dir)):
 	os.mkdir(home_dir)
-if os.path.exists(home_dir+"/token.json"):
-	f=open(home_dir+"/token.json","r")
+if not(os.path.exists(config_dir)):
+	os.mkdir(config_dir)
+	if sys.platform == "win32":
+		subprocess.run(["attrib", "+H", config_dir],stdout=subprocess.DEVNULL)
+		
+if os.path.exists(config_dir+"/token.json"):
+	f=open(config_dir+"/token.json","r")
 	sd=json.load(f)
 	f.close()
 	if "huggingface_token" in sd:

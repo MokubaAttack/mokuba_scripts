@@ -12,6 +12,7 @@ from ..common.icon import (
 from .. import (
 	home_dir,
 	cache_dir,
+	config_dir,
 	py_path
 )
 from ..common.func import (
@@ -29,7 +30,7 @@ class civitai_dl:
 			if k.startswith("RUN"):
 				win[k].Update(disabled=True)
 		try:
-			with open(home_dir+"/token.json","r") as f:
+			with open(config_dir+"/token.json","r") as f:
 				d = json.load(f)
 			t=d["civitai_token"]
 		except:
@@ -48,7 +49,7 @@ class civitai_dl:
 		exe_path=sys.executable
 		args=[exe_path,py_path,"civitai_dl"]
 		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 		code=0
 		while True:
 			line=res.stdout.readline()

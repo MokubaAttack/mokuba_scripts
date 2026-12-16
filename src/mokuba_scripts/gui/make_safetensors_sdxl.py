@@ -13,6 +13,7 @@ from ..common.icon import (
 from .. import (
 	home_dir,
 	cache_dir,
+	config_dir,
 	py_path
 )
 from ..common.func import (
@@ -43,7 +44,7 @@ class make_safetensors_sdxl:
 		exe_path=sys.executable
 		args=[exe_path,py_path,"make_safetensors_sdxl"]
 		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 		code=0
 		while True:
 			line=res.stdout.readline()
@@ -154,7 +155,7 @@ class make_safetensors_sdxl:
 					window["w3"+eee].update("1.0")
 					
 			try:
-				with open(home_dir+"/token.json","r") as f:
+				with open(config_dir+"/token.json","r") as f:
 					d = json.load(f)
 				t=d["civitai_token"]
 			except:

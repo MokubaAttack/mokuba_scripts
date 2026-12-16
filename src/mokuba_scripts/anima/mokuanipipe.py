@@ -19,10 +19,7 @@ from ..common.metadata import get_id
 from ..common.flush import flush
 from ..common.upscaler import mokuup
 from ..common.lyco2 import lyco2anima
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import home_dir
 
 txt2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","shift","cl"]
 img2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","ds","shift","cl"]

@@ -8,10 +8,7 @@ from .keys import (
 	anima,
 	sdxl
 )
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import cache_dir
 
 class diff2anima:
 	def trans(self,key):

@@ -12,7 +12,7 @@ def dlc(ver_id,path,token,win=0):
 	log=log_time("civitai_dl")
 	log.stamp("start")
 	if win==1:
-		print("gui:download")
+		print("gui:download",flush=True)
 	url = "https://civitai.com/api/download/models/"+str(ver_id)+"?token="+str(token)
 	data = requests.get(url,stream=True)
 	meta_dict={}
@@ -48,17 +48,15 @@ def dlc(ver_id,path,token,win=0):
 					fh.write(dummy_data)
 					step2=False
 				sum=sum+len(chunk)
-				print(f"\rdownload : {sum:,}byte",end="")
 				if win==1:
-					print(f"\ngui:download : {sum:,}byte")
+					print(f"gui:download : {sum:,}byte",flush=True)
 	else:
 		with open(path, "wb") as fh:
 			for chunk in data.iter_content(chunk_size=8*1024*1024):
 				fh.write(chunk)
 				sum=sum+len(chunk)
-				print(f"\rdownload : {sum:,}byte",end="")
 				if win==1:
-					print(f"\ngui:download : {sum:,}byte")
+					print(f"gui:download : {sum:,}byte",flush=True)
 
 		model = torch.load(path)
 		while True:
@@ -79,15 +77,14 @@ def dlc(ver_id,path,token,win=0):
 		k="."+path.split(".")[-1]
 		path=path.replace(k,".safetensors")
 		save_file(model,path,metadata=meta_dict)
-	print()
+	log.stamp(f"download : {sum:,}byte")
 	log.stamp("end")
 
 def dlk(ownername,dataname,username,token,path,win=0):
-	win=str_to_int(win)
 	log=log_time("kaggle_dl")
 	log.stamp("start")
 	if win==1:
-		print("gui:download")
+		print("gui:download",flush=True)
 	url="https://www.kaggle.com/api/v1/datasets/download/"+ownername+"/"+dataname
 
 	if token.startswith("KGAT_"):
@@ -100,12 +97,11 @@ def dlk(ownername,dataname,username,token,path,win=0):
 		for chunk in res.iter_content(chunk_size=8*1024*1024):
 			f.write(chunk)
 			sum=sum+len(chunk)
-			print(f"\rdownload : {sum:,}byte",end="")
 			if win==1:
-				print(f"\ngui:download : {sum:,}byte")
+				print(f"gui:download : {sum:,}byte",flush=True)
 
 	with zipfile.ZipFile(cache_dir+'/hogehoge.zip') as myzip:
 		myzip.extractall(path)
 	os.remove(cache_dir+'/hogehoge.zip')
-	print()
+	log.stamp(f"download : {sum:,}byte")
 	log.stamp("end")

@@ -10,7 +10,8 @@ from ..common.icon import (
 )
 from .. import (
 	home_dir,
-	cache_dir
+	cache_dir,
+	config_dir
 )
 
 eee="_mokusd"
@@ -48,7 +49,7 @@ class sdgui:
 		"lowmem":True,
 		"gpu_number":"1",
 	}
-	default_json=home_dir+"/sd_default.json"
+	default_json=config_dir+"/sd_default.json"
 
 	def run(
 		self,values,win,
@@ -194,7 +195,7 @@ class sdgui:
 			values["ccs"]=""
 
 		try:
-			with open(home_dir+"/token.json","r") as f:
+			with open(config_dir+"/token.json","r") as f:
 				d = json.load(f)
 			token=d["civitai_token"]
 		except:

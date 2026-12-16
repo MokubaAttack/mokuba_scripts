@@ -13,6 +13,7 @@ from ..common.icon import (
 from .. import (
 	home_dir,
 	cache_dir,
+	config_dir,
 	py_path
 )
 from ..common.func import (
@@ -45,7 +46,7 @@ class merge_ckpt_sdxl:
 		exe_path=sys.executable
 		args=[exe_path,py_path,"merge_ckpt_sdxl"]
 		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 		code=0
 		while True:
 			line=res.stdout.readline()
@@ -232,7 +233,7 @@ class merge_ckpt_sdxl:
 					mode="normal"
 				
 				try:
-					with open(home_dir+"/token.json","r") as f:
+					with open(config_dir+"/token.json","r") as f:
 						d = json.load(f)
 					token=d["civitai_token"]
 				except:
@@ -276,7 +277,7 @@ class merge_ckpt_sdxl:
 			window["c3_a"+eee].unhide_row()
 		window["c4"+eee].unhide_row()
 		if not(init):
-			f=open(cache_dir+"/window_size.json","r")
+			f=open(config_dir+"/window_size.json","r")
 			window_size=json.load(f)
 			f.close()
 			show='merge_ckpt_sdxl'+str(values['block'+eee])+str(values['dare'+eee])

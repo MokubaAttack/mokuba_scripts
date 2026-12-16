@@ -588,25 +588,12 @@ I intended to make it easy to understand.
 ## When you update diffusers module
 Please run mokupatch command.
 ## About cache, config and required data
-config and required data are saved in following folder.
-```
-# windows
-c:/users/(user_name)/AppData/Local/mokuba_config
-# linux
-/Users/(user_name)/mokuba_config
-```
-cache are saved in following folder.
-```
-# windows
-c:/users/(user_name)/AppData/Local/Temp/mokuba_cache
-# linux
-/tmp/mokuba_cache
-```
-If they are not the above, you can confirm them with the next cord.
+You can confirm folders of cache, config and required data with the next cord.
 ```
 import mokuba_scripts
-print(mokuba_scripts.home_dir)
-print(mokuba_scripts.cache_dir)
+print("required data : "+mokuba_scripts.home_dir)
+print("config : "+mokuba_scripts.config_dir)
+print("cache : "+mokuba_scripts.cache_dir)
 ```
 ## Credits
 - [kohya-ss/sd-scripts](https://github.com/kohya-ss/sd-scripts)

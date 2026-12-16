@@ -10,6 +10,7 @@ from ..common.icon import (
 )
 from .. import (
 	home_dir,
+	config_dir,
 	cache_dir
 )
 
@@ -41,7 +42,7 @@ class animagui:
 		"clip_skip":"1",
 		"gpu_number":"1",
 	}
-	default_json=home_dir+"/anima_default.json"
+	default_json=config_dir+"/anima_default.json"
 
 	def run(
 		self,values,win,
@@ -126,7 +127,7 @@ class animagui:
 			values["hs"]=str(step2)
 
 		try:
-			with open(home_dir+"/token.json","r") as f:
+			with open(config_dir+"/token.json","r") as f:
 				d = json.load(f)
 			token=d["civitai_token"]
 		except:

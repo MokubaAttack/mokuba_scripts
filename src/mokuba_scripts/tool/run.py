@@ -1,9 +1,7 @@
 import json
 import os
-import datetime
 import subprocess
 import sys
-import re
 
 from ..common.yaml import (
 	mk_yaml,
@@ -92,10 +90,9 @@ def mokuani2(
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
 	fo.close()
-	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 	code=0
-	while True:
-		line=res.stdout.readline()
+	for line in res.stdout:
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
@@ -104,13 +101,10 @@ def mokuani2(
 			continue
 		if line!="":
 			log.run_stamp(line)
-			m1=re.match(r"^.+\s:\s[0-9,]+byte$",line)
-			if m1==None:
-				fo=open(cache_dir+"/log_"+start+".txt","a")
-				fo.write(line+"\n")
-				fo.close()
-		if not line and res.poll() is not None:
-			break
+			fo=open(cache_dir+"/log_"+start+".txt","a")
+			fo.write(line+"\n")
+			fo.close()
+	res.wait()
 	fe.close()
 	if code!=gpu_num:
 		if gui:
@@ -219,10 +213,9 @@ def mokusdxl2(
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
 	fo.close()
-	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 	code=0
-	while True:
-		line=res.stdout.readline()
+	for line in res.stdout:
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
@@ -231,13 +224,10 @@ def mokusdxl2(
 			continue
 		if line!="":
 			log.run_stamp(line)
-			m1=re.match(r"^.+\s:\s[0-9,]+byte$",line)
-			if m1==None:
-				fo=open(cache_dir+"/log_"+start+".txt","a")
-				fo.write(line+"\n")
-				fo.close()
-		if not line and res.poll() is not None:
-			break
+			fo=open(cache_dir+"/log_"+start+".txt","a")
+			fo.write(line+"\n")
+			fo.close()
+	res.wait()
 	fe.close()
 	if code!=gpu_num:
 		if gui:
@@ -346,10 +336,9 @@ def mokusd2(
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
 	fo.close()
-	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
+	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
 	code=0
-	while True:
-		line=res.stdout.readline()
+	for line in res.stdout:
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
@@ -358,13 +347,10 @@ def mokusd2(
 			continue
 		if line!="":
 			log.run_stamp(line)
-			m1=re.match(r"^.+\s:\s[0-9,]+byte$",line)
-			if m1==None:
-				fo=open(cache_dir+"/log_"+start+".txt","a")
-				fo.write(line+"\n")
-				fo.close()
-		if not line and res.poll() is not None:
-			break
+			fo=open(cache_dir+"/log_"+start+".txt","a")
+			fo.write(line+"\n")
+			fo.close()
+	res.wait()
 	fe.close()
 	if code!=gpu_num:
 		if gui:

@@ -2,10 +2,7 @@ import json
 import FreeSimpleGUI as sg
 import os
 
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import config_dir
 
 eee="_token_setting"
 
@@ -17,8 +14,8 @@ class token_setting:
 		"huggingface_token":"",
 	}
 	def load_token(self,window):
-		if os.path.exists(home_dir+"/token.json"):
-			f=open(home_dir+"/token.json","r")
+		if os.path.exists(config_dir+"/token.json"):
+			f=open(config_dir+"/token.json","r")
 			sd=json.load(f)
 			f.close()
 		else:
@@ -34,7 +31,7 @@ class token_setting:
 		for key in self.dv:
 			if vs[key+eee]!="":
 				out_sd[key]=vs[key+eee]
-		f=open(home_dir+"/token.json","w")
+		f=open(config_dir+"/token.json","w")
 		json.dump(out_sd,f,indent=2)
 		f.close()
 	

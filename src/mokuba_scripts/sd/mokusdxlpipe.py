@@ -37,10 +37,7 @@ from ..common.metadata import get_id
 from ..common.flush import flush
 from ..common.upscaler import mokuup
 from ..common.lyco2 import lyco2sdxl
-from .. import (
-	home_dir,
-	cache_dir
-)
+from .. import home_dir
 
 sgm_use=[
 	"Euler","Euler a","DPM++ 2M","DPM++ 2M SDE","DPM++ SDE","DPM++","DPM2","DPM2 a","Heun","LMS","UniPC","DPM++ 3M SDE"

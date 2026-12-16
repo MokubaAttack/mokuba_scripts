@@ -118,9 +118,9 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=0):
 			raise RuntimeError(loras[i]+" isn't supported.")
 	flush()
 
-	if os.path.exists(cache_dir+"/safe_temp/"):
-		shutil.rmtree(cache_dir+"/safe_temp/")
-	os.mkdir(cache_dir+"/safe_temp/")
+	if os.path.exists(cache_dir+"/safe_temp"):
+		shutil.rmtree(cache_dir+"/safe_temp")
+	os.mkdir(cache_dir+"/safe_temp")
 
 	log.stamp("output")
 	if win==1:
@@ -133,6 +133,6 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=0):
 		sd2=box.folder(base_path)
 	flush()
 	keys=zip_ckpt(sd1,sd2)
-	save_safe(keys,out_path,cache_dir+"/safe_temp/")
+	save_safe(keys,out_path,cache_dir+"/safe_temp")
 
 	log.stamp(com="end")
