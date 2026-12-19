@@ -32,6 +32,8 @@ import cv2
 from PIL import Image
 from accelerate import PartialState
 from huggingface_hub import snapshot_download
+from lycoris import logger
+from lycoris.logging import ColoredFormatter
 
 from ..common.metadata import get_id
 from ..common.flush import flush
@@ -47,6 +49,10 @@ txt2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","cl","embed","va
 img2img_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","ds","cl","embed","vae"]
 hiresfix_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","ds","up","hu","hum","hs","cl","embed","vae"]
 tileup_params=["st","cf","pr","ne","se","ckpt","lora","w","sa","ds","up","tu","tum","cl","embed","vae","ccs","cont"]
+
+logger.name="lycoris"
+for COLOR in ColoredFormatter.COLORS:
+	ColoredFormatter.COLORS[COLOR]=""
 
 def create_gaussian_weight(w,h, sigma=0.3):
 	x = numpy.linspace(-1, 1, w)

@@ -12,7 +12,10 @@ from .. import (
 	acc_path,
 	py_path
 )
-from ..common.func import log_time
+from ..common.func import (
+	log_time,
+	SomeError
+)
 
 def mokuani2(
 	loras=[],
@@ -90,7 +93,7 @@ def mokuani2(
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
 	fo.close()
-	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
+	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
 	for line in res.stdout:
 		line=line.strip()
@@ -99,25 +102,24 @@ def mokuani2(
 			continue
 		elif line.startswith("Tile "):
 			continue
-		if line!="":
+		elif line!="":
 			log.run_stamp(line)
 			fo=open(cache_dir+"/log_"+start+".txt","a")
 			fo.write(line+"\n")
 			fo.close()
 	res.wait()
 	fe.close()
-	if code!=gpu_num:
-		if gui:
-			log.stamp("error : RuntimeError: look at "+cache_dir+"/error_"+start+".txt")
-		else:
-			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
-	else:
-		os.remove(cache_dir+"/error_"+start+".txt")
-
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
+	if code!=gpu_num:
+		if gui:
+			log.error("SomeError: look at "+cache_dir+"/error_"+start+".txt")
+		else:
+			raise SomeError("look at "+cache_dir+"/error_"+start+".txt")
+	else:
+		os.remove(cache_dir+"/error_"+start+".txt")
 
 def mokusdxl2(
 	loras=[],
@@ -213,7 +215,7 @@ def mokusdxl2(
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
 	fo.close()
-	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
+	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
 	for line in res.stdout:
 		line=line.strip()
@@ -222,25 +224,24 @@ def mokusdxl2(
 			continue
 		elif line.startswith("Tile "):
 			continue
-		if line!="":
+		elif line!="":
 			log.run_stamp(line)
 			fo=open(cache_dir+"/log_"+start+".txt","a")
 			fo.write(line+"\n")
 			fo.close()
 	res.wait()
 	fe.close()
-	if code!=gpu_num:
-		if gui:
-			log.stamp("error : RuntimeError: look at "+cache_dir+"/error_"+start+".txt")
-		else:
-			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
-	else:
-		os.remove(cache_dir+"/error_"+start+".txt")
-
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
+	if code!=gpu_num:
+		if gui:
+			log.error("SomeError: look at "+cache_dir+"/error_"+start+".txt")
+		else:
+			raise SomeError("look at "+cache_dir+"/error_"+start+".txt")
+	else:
+		os.remove(cache_dir+"/error_"+start+".txt")
 
 def mokusd2(
 	loras=[],
@@ -336,7 +337,7 @@ def mokusd2(
 	for k in params:
 		fo.write(k+" : "+str(params[k])+"\n")
 	fo.close()
-	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
+	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
 	for line in res.stdout:
 		line=line.strip()
@@ -345,22 +346,22 @@ def mokusd2(
 			continue
 		elif line.startswith("Tile "):
 			continue
-		if line!="":
+		elif line!="":
 			log.run_stamp(line)
 			fo=open(cache_dir+"/log_"+start+".txt","a")
 			fo.write(line+"\n")
 			fo.close()
 	res.wait()
 	fe.close()
-	if code!=gpu_num:
-		if gui:
-			log.stamp("error : RuntimeError: look at "+cache_dir+"/error_"+start+".txt")
-		else:
-			raise RuntimeError("look at "+cache_dir+"/error_"+start+".txt")
-	else:
-		os.remove(cache_dir+"/error_"+start+".txt")
-
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if os.path.exists(path2):
 		os.remove(path2)
+	if code!=gpu_num:
+		if gui:
+			log.error("SomeError: look at "+cache_dir+"/error_"+start+".txt")
+		else:
+			raise SomeError("look at "+cache_dir+"/error_"+start+".txt")
+	else:
+		os.remove(cache_dir+"/error_"+start+".txt")
+

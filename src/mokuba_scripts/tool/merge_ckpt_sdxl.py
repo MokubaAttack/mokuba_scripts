@@ -8,17 +8,21 @@ import torch
 import random
 import numpy
 import re
+import json
 
 from ..common.sdxldata import sdxl_data
 from ..common.flush import flush
 from ..common.save_safe import save_safe
 from ..common.dl import dlc
+from ..common.func import (
+	log_time,
+	run_func
+)
 from .. import cache_dir
-from ..common.func import log_time
 
 eee="_merge_ckpt_sdxl"
 
-def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0):
+def mergeckpt2(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0):
 	log=log_time("merge_ckpt_sdxl")
 	log.stamp(com="start")
 		
@@ -84,7 +88,7 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0)
 		print("gui:merge")
 	for k in sdxl_data:
 		key_count=key_count+1
-		print("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -204,7 +208,6 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0)
 		save_file(out_dict,cache_dir+"/safe_temp/"+k+".safetensors")
 		del w,out_dict,t1,t2
 		flush()
-	print()
 	del sd1,sd2
 
 	if type(v) is str:
@@ -255,3 +258,21 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0)
 	f.close()
 	
 	log.stamp("end")
+
+def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token=""):
+	params={
+		"ckpts":ckpts,
+		"weights":weights,
+		"v":v,
+		"out_path":out_path,
+		"mode":mode,
+		"dp":dp,
+		"seed":seed,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("merge_ckpt_anima")

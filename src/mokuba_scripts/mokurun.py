@@ -4,7 +4,7 @@ if __name__ == '__main__':
 		mokusd,
 		mokusdxl
 	)
-	from mokuba_scripts import (
+	from mokuba_scripts.tool import (
 		imgup,
 		accuracy,
 		get_vae,
@@ -18,9 +18,15 @@ if __name__ == '__main__':
 		merge_ckpt_anima,
 		merge_ckpt_sdxl,
 		subtract_ckpt_anima,
-		subtract_ckpt_sdxl,
+		subtract_ckpt_sdxl
+	)
+	from mokuba_scripts.common.dl import (
 		dlc,
 		dlk
+	)
+	from mokuba_scripts.common.discord import (
+		up_drop,
+		down_drop
 	)
 	import sys
 	import json
@@ -133,13 +139,13 @@ if __name__ == '__main__':
 			device=sd['device'],
 		)
 	elif args[1]=="accuracy":
-		accuracy.change_func(path=sd["path"],t=sd["t"],win=sd["win"])
+		accuracy.change_func2(path=sd["path"],t=sd["t"],win=sd["win"])
 	elif args[1]=="civitai_dl":
 		dlc(ver_id=sd["ver_id"],path=sd["path"],token=sd["token"],win=sd["win"])
 	elif args[1]=="kaggle_dl":
 		dlk(ownername=sd["ownername"],dataname=sd["dataname"],username=sd["username"],token=sd["token"],path=sd["path"],win=sd["win"])
 	elif args[1]=="change_dim":
-		change_dim.change_func(
+		change_dim.change_func2(
 			path=sd["path"],
 			precision=sd["precision"],
 			save_precision=sd["save_precision"],
@@ -149,11 +155,11 @@ if __name__ == '__main__':
 			win=sd["win"],
 		)
 	elif args[1]=="get_vae":
-		get_vae.get_func(path=sd["path"],dtype=sd["dtype"],win=sd["win"])
+		get_vae.get_func2(path=sd["path"],dtype=sd["dtype"],win=sd["win"])
 	elif args[1]=="imgup":
-		imgup.up_func(path=sd["path"],up_path=sd["up_path"],win=sd["win"])
+		imgup.up_func2(path=sd["path"],up_path=sd["up_path"],win=sd["win"])
 	elif args[1]=="make_safetensors_anima":
-		make_safetensors_anima.makesafe(
+		make_safetensors_anima.makesafe2(
 			base_path=sd["base_path"],
 			loras=sd["loras"],
 			ws=sd["ws"],
@@ -163,7 +169,7 @@ if __name__ == '__main__':
 			win=sd["win"],
 		)
 	elif args[1]=="make_safetensors_sdxl":
-		make_safetensors_sdxl.makesafe(
+		make_safetensors_sdxl.makesafe2(
 			base_path=sd["base_path"],
 			loras=sd["loras"],
 			ws=sd["ws"],
@@ -173,7 +179,7 @@ if __name__ == '__main__':
 			win=sd["win"],
 		)
 	elif args[1]=="merge_ckpt_anima":
-		merge_ckpt_anima.mergeckpt(
+		merge_ckpt_anima.mergeckpt2(
 			ckpts=sd["ckpts"],
 			ws=sd["ws"],
 			out_path=sd["out_path"],
@@ -184,7 +190,7 @@ if __name__ == '__main__':
 			win=sd["win"],
 		)
 	elif args[1]=="merge_ckpt_sdxl":
-		merge_ckpt_sdxl.mergeckpt(
+		merge_ckpt_sdxl.mergeckpt2(
 			ckpts=sd['ckpts'],
 			weights=sd['weights'],
 			v=sd['v'],
@@ -196,7 +202,7 @@ if __name__ == '__main__':
 			win=sd['win'],
 		)
 	elif args[1]=="merge_lora_anima":
-		merge_lora_anima.mergelora(
+		merge_lora_anima.mergelora2(
 			loras=sd['loras'],
 			weights=sd['weights'],
 			precision=sd['precision'],
@@ -211,7 +217,7 @@ if __name__ == '__main__':
 			win=sd['win'],
 		)
 	elif args[1]=="merge_lora_anima2":
-		merge_lora_anima2.mergelora(
+		merge_lora_anima2.mergelora2(
 			loras=sd['loras'],
 			weights=sd['weights'],
 			precision=sd['precision'],
@@ -224,7 +230,7 @@ if __name__ == '__main__':
 			win=sd['win'],
 		)
 	elif args[1]=="merge_lora_sdxl":
-		merge_lora_sdxl.mergelora(
+		merge_lora_sdxl.mergelora2(
 			loras=sd['loras'],
 			weights=sd['weights'],
 			precision=sd['precision'],
@@ -239,7 +245,7 @@ if __name__ == '__main__':
 			win=sd['win'],
 		)
 	elif args[1]=="merge_lora_sdxl2":
-		merge_lora_sdxl2.mergelora(
+		merge_lora_sdxl2.mergelora2(
 			loras=sd['loras'],
 			weights=sd['weights'],
 			precision=sd['precision'],
@@ -252,7 +258,7 @@ if __name__ == '__main__':
 			win=sd['win'],
 		)
 	elif args[1]=="subtract_ckpt_anima":
-		subtract_ckpt_anima.subtractckpt(
+		subtract_ckpt_anima.subtractckpt2(
 			ckpts=sd['ckpts'],
 			dim=sd['dim'],
 			out_path=sd['out_path'],
@@ -263,7 +269,7 @@ if __name__ == '__main__':
 			win=sd['win'],
 		)
 	elif args[1]=="subtract_ckpt_sdxl":
-		subtract_ckpt_sdxl.subtractckpt(
+		subtract_ckpt_sdxl.subtractckpt2(
 			ckpts=sd['ckpts'],
 			dim=sd['dim'],
 			out_path=sd['out_path'],
@@ -273,5 +279,9 @@ if __name__ == '__main__':
 			token=sd['token'],
 			win=sd['win'],
 		)
+	elif args[1]=="dropbox_upload":
+		up_drop(path=sd["path"],path2=sd["path2"],url=sd["url"])
+	elif args[1]=="dropbox_download":
+		down_drop(path=sd["path"],path2=sd["path2"],url=sd["url"])
 
 	print("end_mokuba_scripts")

@@ -4,6 +4,7 @@ import torch
 from safetensors.torch import save_file
 import math
 import re
+import json
 
 from ..anima.mokuanipipe import mokuanipipe
 from ..anima.animackpt2 import (
@@ -14,8 +15,11 @@ from ..common.diff2 import diff2anima
 from ..common.save_safe import save_safe
 from ..common.flush import flush
 from ..common.dl import dlc
+from ..common.func import (
+	log_time,
+	run_func
+)
 from .. import cache_dir
-from ..common.func import log_time
 
 eee="_make_safetensors_anima"
 
@@ -95,7 +99,7 @@ def zip_ckpt(pipe,transformer_sd,text_conditioner_sd,text_encoder_sd,vae_sd,full
 			
 	return keys
 
-def makesafe(base_path,loras,ws,out_path,ff,token="",win=0):
+def makesafe2(base_path,loras,ws,out_path,ff,token="",win=0):
 	log=log_time("make_safetensors_anima")
 	log.stamp(com="start")
 		
@@ -174,3 +178,19 @@ def makesafe(base_path,loras,ws,out_path,ff,token="",win=0):
 	save_safe(keys,out_path,cache_dir+"/safe_temp")
 
 	log.stamp("end")
+	
+def makesafe(base_path,loras,ws,out_path,ff,token=""):
+	params={
+		"base_path":base_path,
+		"loras":loras,
+		"ws":ws,
+		"out_path":out_path,
+		"ff":ff,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("make_safetensors_anima")

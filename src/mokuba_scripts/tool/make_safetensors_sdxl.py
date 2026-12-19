@@ -7,14 +7,18 @@ from safetensors.torch import (
 )
 import math
 import re
+import json
 
 from ..sd.mokusdxlpipe import mokusdxlpipe
 from ..common.diff2 import diff2sdxl
 from ..common.save_safe import save_safe
 from ..common.flush import flush
 from ..common.dl import dlc
+from ..common.func import (
+	log_time,
+	run_func
+)
 from .. import cache_dir
-from ..common.func import log_time
 
 eee="_make_safetensors_sdxl"
 
@@ -35,7 +39,7 @@ def zip_ckpt(sd1,sd2):
 			
 	return keys
 
-def makesafe(base_path,loras,ws,out_path,vae,token="",win=0):
+def makesafe2(base_path,loras,ws,out_path,vae,token="",win=0):
 	log=log_time("make_safetensors_sdxl")
 	log.stamp(com="start")
 		
@@ -136,3 +140,19 @@ def makesafe(base_path,loras,ws,out_path,vae,token="",win=0):
 	save_safe(keys,out_path,cache_dir+"/safe_temp")
 
 	log.stamp(com="end")
+
+def makesafe(base_path,loras,ws,out_path,vae,token=""):
+	params={
+		"base_path":base_path,
+		"loras":loras,
+		"ws":ws,
+		"out_path":out_path,
+		"vae":vae,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("make_safetensors_sdxl")

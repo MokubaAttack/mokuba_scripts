@@ -34,11 +34,11 @@ sg.theme('TealMono')
 acc_path=accelerate_cli.__file__
 py_path=__file__.replace("\\","/").replace("__init__.py","mokurun.py")
 
-from .common.dl import (
+from .tool.dl import (
 	dlc,
 	dlk
 )
-from .common.discord import (
+from .tool.discord import (
 	up_drop,
 	down_drop
 )

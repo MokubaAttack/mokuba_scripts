@@ -2,19 +2,21 @@ import torch
 import os
 from safetensors.torch import save_file
 import re
+import json
 
 from ..common.diff2 import diff2anima
 from ..common.dl import dlc
 from ..common.func import (
 	str_to_dtype,
-	log_time
+	log_time,
+	run_func
 )
 from .. import cache_dir
 
 CLAMP_QUANTILE=0.99
 eee="_merge_lora_anima"
 
-def mergelora(
+def mergelora2(
 	loras=[],
 	weights=[],
 	precision="float",
@@ -76,7 +78,7 @@ def mergelora(
 		print("gui:svd")
 	for k in keys:
 		key_count=key_count+1
-		print("\rsvd : "+str(key_count)+" / "+str(key_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:svd : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_A.weight")):
@@ -166,7 +168,6 @@ def mergelora(
 		merged_lora_sd[k] = down_weight.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_A.weight",".alpha")]=a.to("cpu").contiguous()
 
-	print()
 	log.stamp("output")
 	if win==1:
 		print("gui:output")
@@ -182,3 +183,36 @@ def mergelora(
 			os.remove(cache_dir+"/"+path+".txt")
 
 	log.stamp("end")
+
+def mergelora(
+	loras=[],
+	weights=[],
+	precision="float",
+	save_precision="fp16",
+	new_rank=16,
+	new_conv_rank=None,
+	device=None,
+	save_to=None,
+	meta_dict=None,
+	dof=False,
+	token="",
+):
+	params={
+		"loras":loras,
+		"weights":weights,
+		"precision":precision,
+		"save_precision":save_precision,
+		"new_rank":new_rank,
+		"new_conv_rank":new_conv_rank,
+		"device":device,
+		"save_to":save_to,
+		"meta_dict":meta_dict,
+		"dof":dof,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("merge_lora_anima")

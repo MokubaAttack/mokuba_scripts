@@ -8,6 +8,8 @@ import torch
 import os
 from lycoris import create_lycoris_from_weights
 from accelerate import PartialState
+from lycoris import logger
+from lycoris.logging import ColoredFormatter
 
 from .animackpt2 import (
 	safe2diff,
@@ -35,6 +37,10 @@ init_components=[
 "text_conditioner",
 "scheduler",
 ]
+
+logger.name="lycoris"
+for COLOR in ColoredFormatter.COLORS:
+	ColoredFormatter.COLORS[COLOR]=""
 
 class mokuanipipe:
 	def __init__(self):

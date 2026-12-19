@@ -2,6 +2,7 @@ import os
 import torch
 from safetensors.torch import save_file
 import re
+import json
 
 from ..anima.animackpt2 import (
 	safe2diff,
@@ -11,13 +12,16 @@ from ..anima.animackpt2 import (
 from ..common.diff2 import diff2anima
 from ..common.flush import flush
 from ..common.dl import dlc
-from ..common.func import log_time
-from .. import home_dir
+from ..common.func import (
+	log_time,
+	run_func
+)
+from .. import cache_dir
 
 CLAMP_QUANTILE=0.99
 eee="_subtract_ckpt_anima"
 
-def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
+def subtractckpt2(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 	log=log_time("subtract_ckpt_anima")
 	log.stamp("start")
 
@@ -226,7 +230,7 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		
 	for k in keys2:
 		key_count=key_count+1
-		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
@@ -292,7 +296,6 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		del t1,t2,mat,up_weight,down_weight,U,S,Vh,dist,hi_val,low_val,a
 		flush()
 	del sd12,sd22
-	print()
 
 	log.stamp("output")
 	if win==1:
@@ -300,4 +303,21 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 	save_file(out_dict,out_path)
 
 	log.stamp("end")
+	
+def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token=""):
+	params={
+		"ckpts":ckpts,
+		"dim":dim,
+		"out_path":out_path,
+		"trans":trans,
+		"teco":teco,
+		"teen":teen,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("subtract_ckpt_anima")
 	

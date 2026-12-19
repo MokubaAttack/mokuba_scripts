@@ -3,18 +3,20 @@ import os
 from safetensors.torch import save_file
 import re
 import math
+import json
 
 from ..common.diff2 import diff2sdxl
 from ..common.dl import dlc
 from ..common.func import (
 	str_to_dtype,
-	log_time
+	log_time,
+	run_func
 )
 from .. import cache_dir
 
 eee="_merge_lora_sdxl2"
 
-def mergelora(
+def mergelora2(
 	loras=[],
 	weights=[],
 	precision="float",
@@ -73,7 +75,7 @@ def mergelora(
 		print("gui:merge")
 	for k in keys:
 		key_count=key_count+1
-		print("\rmerge : "+str(key_count)+" / "+str(key_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_down.weight")):
@@ -127,7 +129,6 @@ def mergelora(
 		merged_lora_sd[k] = wa.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_down.weight",".alpha")]=alpha.to("cpu").contiguous()
 
-	print()
 	log.stamp("output")
 	if win==1:
 		print("gui:output")
@@ -143,3 +144,32 @@ def mergelora(
 			os.remove(cache_dir+"/"+path+".txt")
 
 	log.stamp("end")
+	
+def mergelora(
+	loras=[],
+	weights=[],
+	precision="float",
+	save_precision="fp16",
+	device=None,
+	save_to=None,
+	meta_dict=None,
+	dof=False,
+	token="",
+):
+	params={
+		"loras":loras,
+		"weights":weights,
+		"precision":precision,
+		"save_precision":save_precision,
+		"device":device,
+		"save_to":save_to,
+		"meta_dict":meta_dict,
+		"dof":dof,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("merge_lora_sdxl2")

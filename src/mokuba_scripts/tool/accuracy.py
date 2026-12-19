@@ -4,8 +4,13 @@ from safetensors.torch import (
 	save_file
 )
 import os
+import json
 
-from ..common.func import log_time
+from ..common.func import (
+	log_time,
+	run_func
+)
+from .. import cache_dir
 
 acc={
 	"fp16" : torch.float16,
@@ -20,7 +25,7 @@ choices=[
 
 eee="_accuracy"
 
-def change_func(path,t,win=0):
+def change_func2(path,t,win=0):
 	log=log_time("accuracy")
 	log.stamp("start")
 
@@ -43,3 +48,15 @@ def change_func(path,t,win=0):
 	save_file(sd,out_path)
 
 	log.stamp("end")
+	
+def change_func(path,t):
+	params={
+		"path":path,
+		"t":t,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+
+	run_func("accuracy")

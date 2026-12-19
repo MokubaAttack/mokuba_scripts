@@ -1,33 +1,17 @@
 import threading
 import FreeSimpleGUI as sg
 import json
-import os
-import subprocess
-import sys
 
 from ..tool.merge_lora_sdxl2 import eee
-from ..common.icon import (
-	green_icon,
-	red_icon
-)
 from .. import (
 	home_dir,
 	cache_dir,
-	config_dir,
-	py_path
+	config_dir
 )
-from ..common.func import (
-	log_time,
-	get_error
-)
+from ..common.func import gui_func
 
 class merge_lora_sdxl2:
 	def run(self,loras,weights,precision,save_precision,device,save_to,meta_dict,dof,token,win):
-		log=log_time("merge_lora_sdxl2")
-		win.set_icon(pngbase64=red_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=True)
 		params={
 			"loras":loras,
 			"weights":weights,
@@ -44,49 +28,7 @@ class merge_lora_sdxl2:
 		json.dump(params,f,indent=2)
 		f.close()
 		
-		exe_path=sys.executable
-		args=[exe_path,py_path,"merge_lora_sdxl2"]
-		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
-		code=0
-		while True:
-			line=res.stdout.readline()
-			line=line.strip()
-			if line=="end_mokuba_scripts":
-				code+=1
-				continue
-			if line!="":
-				if line.startswith("gui:"):
-					try:
-						win["info"+eee].update(line.removeprefix("gui:"))
-					except:
-						pass
-				else:
-					log.run_stamp(line)
-			if not line and res.poll() is not None:
-				break
-		fe.close()
-		if code!=1:
-			log.stamp("error : "+get_error(cache_dir+"/error"+eee+".txt"))
-			try:
-				win["info"+eee].update("error")
-				win.set_icon(pngbase64=green_icon)
-				for k in win.key_dict:
-					if k.startswith("RUN"):
-						win[k].Update(disabled=False)
-			except:
-				pass
-		else:
-			try:
-				win["info"+eee].update("fin")
-				win.set_icon(pngbase64=green_icon)
-				for k in win.key_dict:
-					if k.startswith("RUN"):
-						win[k].Update(disabled=False)
-			except:
-				pass
-		if os.path.exists(cache_dir+"/params.json"):
-			os.remove(cache_dir+"/params.json")
+		gui_func("merge_lora_sdxl2",win)
 	def layout(self):
 		grp_rclick_menu={}
 		keys=["ckpt1","ckpt2","ckpt3","ckpt4","w1","w2","w3","w4","id1","id2","id3","id4","out"]

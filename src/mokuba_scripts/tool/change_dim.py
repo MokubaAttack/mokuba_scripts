@@ -5,11 +5,14 @@ from safetensors.torch import (
 import torch
 import safetensors
 import os
+import json
 
 from ..common.func import (
 	str_to_dtype,
-	log_time
+	log_time,
+	run_func
 )
+from .. import cache_dir
 
 choices=[
 	"fp32","fp16","bf16"
@@ -19,7 +22,7 @@ CLAMP_QUANTILE=0.99
 
 eee="_change_dim"
 
-def change_func(
+def change_func2(
 	path="",
 	precision="float",
 	save_precision="fp16",
@@ -66,7 +69,7 @@ def change_func(
 		print("gui:change")
 	for k in keys:
 		key_count=key_count+1
-		print("\rchange : "+str(key_count)+" / "+str(key_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:change : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_down.weight")):
@@ -140,11 +143,32 @@ def change_func(
 		merged_lora_sd[k.replace(".lora_down.weight",".lora_up.weight")] = up_weight.to("cpu").contiguous()
 		merged_lora_sd[k] = down_weight.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_down.weight",".alpha")]=a.to("cpu").contiguous()
-	
-	print()
+
 	log.stamp("output")
 	if win==1:
 		print("gui:output")
 	save_file(merged_lora_sd,save_to,metadata=meta_dict)
 	log.stamp("end")
 
+def change_func(
+	path="",
+	precision="float",
+	save_precision="fp16",
+	new_rank=16,
+	new_conv_rank=None,
+	device=None,
+):
+	params={
+		"path":path,
+		"precision":precision,
+		"save_precision":save_precision,
+		"new_rank":new_rank,
+		"new_conv_rank":new_conv_rank,
+		"device":device,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+
+	run_func("change_dim")

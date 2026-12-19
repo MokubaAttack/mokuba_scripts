@@ -4,15 +4,18 @@ from safetensors.torch import (
 	save_file
 )
 import os
+import json
 
 from ..common.func import (
 	log_time,
-	str_to_dtype
+	str_to_dtype,
+	run_func
 )
+from .. import cache_dir
 
 eee="_get_vae"
 	
-def get_func(path,dtype,win=0):
+def get_func2(path,dtype,win=0):
 	dtype=str_to_dtype(dtype)
 	log=log_time("get_vae")
 	log.stamp(com="start")
@@ -39,3 +42,15 @@ def get_func(path,dtype,win=0):
 		log.stamp(com="end")
 	else:
 		raise RuntimeError("support safetensors file only")
+		
+def get_func(path,dtype):
+	params={
+		"path":path,
+		"dtype":dtype,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+
+	run_func("get_vae")

@@ -1,13 +1,18 @@
 import torch
 from PIL import Image
 import os
+import json
 
 from ..common.upscaler import mokuup
-from ..common.func import log_time
+from ..common.func import (
+	log_time,
+	run_func
+)
+from .. import cache_dir
 
 eee="_imgup"
 
-def up_func(path,up_path,win=0):
+def up_func2(path,up_path,win=0):
 	log=log_time("imgup")
 	log.stamp(com="start")
 
@@ -41,3 +46,15 @@ def up_func(path,up_path,win=0):
 		img.save(out_path, "PNG")
 
 	log.stamp(com="end")
+	
+def up_func(path,up_path):
+	params={
+		"path":path,
+		"up_path":up_path,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+
+	run_func("imgup")

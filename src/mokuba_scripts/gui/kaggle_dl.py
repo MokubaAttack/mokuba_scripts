@@ -1,34 +1,18 @@
 import FreeSimpleGUI as sg
 import threading
 import json
-import os
-import subprocess
-import sys
 
-from ..common.icon import (
-	green_icon,
-	red_icon
-)
 from .. import (
 	home_dir,
 	cache_dir,
-	config_dir,
-	py_path
+	config_dir
 )
-from ..common.func import (
-	log_time,
-	get_error
-)
+from ..common.func import gui_func
 
 eee="_kaggle_dl"
 
 class kaggle_dl:
 	def run(self,ownername,dataname,path,win):
-		log=log_time("kaggle_dl")
-		win.set_icon(pngbase64=red_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=True)
 		try:
 			with open(config_dir+"/token.json","r") as f:
 				d = json.load(f)
@@ -50,47 +34,7 @@ class kaggle_dl:
 		json.dump(params,f,indent=2)
 		f.close()
 			
-		exe_path=sys.executable
-		args=[exe_path,py_path,"kaggle_dl"]
-		fe=open(cache_dir+"/error"+eee+".txt","w")
-		res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env={**os.environ.copy(), **{"stamp_color":"0"}})
-		code=0
-		while True:
-			line=res.stdout.readline()
-			line=line.strip()
-			if line=="end_mokuba_scripts":
-				code+=1
-				continue
-			if line!="":
-				if line.startswith("gui:"):
-					try:
-						win["info"+eee].update(line.removeprefix("gui:"))
-					except:
-						pass
-				else:
-					log.run_stamp(line)
-			if not line and res.poll() is not None:
-				break
-		fe.close()
-		if code!=1:
-			log.stamp("error : "+get_error(cache_dir+"/error"+eee+".txt"))
-			try:
-				win["info"+eee].update("error")
-				win.set_icon(pngbase64=green_icon)
-				for k in win.key_dict:
-					if k.startswith("RUN"):
-						win[k].Update(disabled=False)
-			except:
-				pass
-		else:
-			try:
-				win["info"+eee].update("fin")
-				win.set_icon(pngbase64=green_icon)
-				for k in win.key_dict:
-					if k.startswith("RUN"):
-						win[k].Update(disabled=False)
-			except:
-				pass
+		gui_func("kaggle_dl",win)
 	
 	def layout(self):
 		keys=['output','id',"owner"]

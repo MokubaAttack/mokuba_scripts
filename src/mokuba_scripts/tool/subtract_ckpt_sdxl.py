@@ -5,12 +5,16 @@ from safetensors.torch import (
 	load_file
 )
 import re
+import json
 
 from ..common.diff2 import diff2sdxl
 from ..common.flush import flush
 from ..common.dl import dlc
+from ..common.func import (
+	log_time,
+	run_func
+)
 from .. import cache_dir
-from ..common.func import log_time
 
 CLAMP_QUANTILE=0.99
 eee="_subtract_ckpt_sdxl"
@@ -24,7 +28,7 @@ def subfunc(path,i):
 	save_file(sd1,out_path)
 	return list(sd1),out_path
 
-def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
+def subtractckpt2(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 	log=log_time("subtract_ckpt_sdxl")
 	log.stamp("start")
 
@@ -76,7 +80,7 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 		print("gui:subtract")
 	for k in keys0:
 		key_count=key_count+1
-		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
@@ -142,7 +146,6 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 	del sd1,sd2
 	os.remove(p1)
 	os.remove(p0)
-	print()
 
 	log.stamp("output")
 	if win==1:
@@ -151,3 +154,19 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 
 	log.stamp("end")
 	
+def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token=""):
+	params={
+		"ckpts":ckpts,
+		"dim":dim,
+		"out_path":out_path,
+		"trans":trans,
+		"teen1":teen1,
+		"teen2":teen2,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("subtract_ckpt_sdxl")

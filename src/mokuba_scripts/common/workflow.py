@@ -2,8 +2,6 @@ import os
 import shutil
 import re
 from accelerate import PartialState
-from lycoris import logger
-from lycoris.logging import ColoredFormatter
 
 from ..anima.mokuanipipe import mokuanipipe
 from ..sd.mokusdxlpipe import (
@@ -76,9 +74,6 @@ def mokuani(
 		is_main_process=True
 	log=log_time("mokuani:"+str(process_ind))
 	log.stamp(com="start")
-	logger.name="lycoris:"+str(process_ind)
-	for k in ColoredFormatter.COLORS:
-		ColoredFormatter.COLORS[k]=""
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -313,9 +308,7 @@ def mokusdxl(
 		is_main_process=True
 	log=log_time("mokusdxl:"+str(process_ind))
 	log.stamp(com="start")
-	logger.name="lycoris:"+str(process_ind)
-	for k in ColoredFormatter.COLORS:
-		ColoredFormatter.COLORS[k]=""
+
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
@@ -700,9 +693,7 @@ def mokusd(
 		is_main_process=True
 	log=log_time("mokusd:"+str(process_ind))
 	log.stamp(com="start")
-	logger.name="lycoris:"+str(process_ind)
-	for k in ColoredFormatter.COLORS:
-		ColoredFormatter.COLORS[k]=""
+
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))

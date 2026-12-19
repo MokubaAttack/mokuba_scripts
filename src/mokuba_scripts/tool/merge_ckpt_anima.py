@@ -3,6 +3,7 @@ import shutil
 from safetensors.torch import save_file
 import torch
 import re
+import json
 
 from ..anima.animackpt2 import (
 	safe2diff,
@@ -12,12 +13,15 @@ from ..common.diff2 import diff2anima
 from ..common.flush import flush
 from ..common.save_safe import save_safe
 from ..common.dl import dlc
+from ..common.func import (
+	log_time,
+	run_func
+)
 from .. import cache_dir
-from ..common.func import log_time
 
 eee="_merge_ckpt_anima"
 
-def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
+def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 	log=log_time("merge_ckpt_anima")
 	log.stamp(com="start")
 		
@@ -102,7 +106,7 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 		print("gui:merge")
 	for k in keys0:
 		key_count=key_count+1
-		print("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -239,7 +243,7 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys2:
 		key_count=key_count+1
-		log.stamp("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -305,7 +309,7 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys3:
 		key_count=key_count+1
-		log.stamp("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -388,3 +392,20 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 	f.close()
 
 	log.stamp("end")
+	
+def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token=""):
+	params={
+		"ckpts":ckpts,
+		"ws":ws,
+		"out_path":out_path,
+		"mode":mode,
+		"ff":ff,
+		"v":v,
+		"token":token,
+		"win":0,
+	}
+	f=open(cache_dir+"/params.json","w")
+	json.dump(params,f,indent=2)
+	f.close()
+	
+	run_func("merge_ckpt_anima")
