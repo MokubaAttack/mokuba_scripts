@@ -226,7 +226,7 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		
 	for k in keys2:
 		key_count=key_count+1
-		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
@@ -292,7 +292,6 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		del t1,t2,mat,up_weight,down_weight,U,S,Vh,dist,hi_val,low_val,a
 		flush()
 	del sd12,sd22
-	print()
 
 	log.stamp("output")
 	if win==1:

@@ -66,7 +66,7 @@ def change_func(
 		print("gui:change")
 	for k in keys:
 		key_count=key_count+1
-		print("\rchange : "+str(key_count)+" / "+str(key_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:change : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_down.weight")):
@@ -140,8 +140,7 @@ def change_func(
 		merged_lora_sd[k.replace(".lora_down.weight",".lora_up.weight")] = up_weight.to("cpu").contiguous()
 		merged_lora_sd[k] = down_weight.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_down.weight",".alpha")]=a.to("cpu").contiguous()
-	
-	print()
+
 	log.stamp("output")
 	if win==1:
 		print("gui:output")

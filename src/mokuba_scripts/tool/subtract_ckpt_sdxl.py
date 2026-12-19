@@ -76,7 +76,7 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 		print("gui:subtract")
 	for k in keys0:
 		key_count=key_count+1
-		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
@@ -142,7 +142,6 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 	del sd1,sd2
 	os.remove(p1)
 	os.remove(p0)
-	print()
 
 	log.stamp("output")
 	if win==1:

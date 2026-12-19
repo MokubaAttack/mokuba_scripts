@@ -76,7 +76,7 @@ def mergelora(
 		print("gui:svd")
 	for k in keys:
 		key_count=key_count+1
-		print("\rsvd : "+str(key_count)+" / "+str(key_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:svd : "+str(key_count)+" / "+str(key_sum))
 		if not(k.endswith(".lora_A.weight")):
@@ -166,7 +166,6 @@ def mergelora(
 		merged_lora_sd[k] = down_weight.to("cpu").contiguous()
 		merged_lora_sd[k.replace(".lora_A.weight",".alpha")]=a.to("cpu").contiguous()
 
-	print()
 	log.stamp("output")
 	if win==1:
 		print("gui:output")

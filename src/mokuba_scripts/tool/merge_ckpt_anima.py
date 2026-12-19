@@ -102,7 +102,7 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 		print("gui:merge")
 	for k in keys0:
 		key_count=key_count+1
-		print("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -239,7 +239,7 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys2:
 		key_count=key_count+1
-		log.stamp("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -305,7 +305,7 @@ def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys3:
 		key_count=key_count+1
-		log.stamp("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 

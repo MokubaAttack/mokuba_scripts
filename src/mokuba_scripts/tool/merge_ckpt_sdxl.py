@@ -84,7 +84,7 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0)
 		print("gui:merge")
 	for k in sdxl_data:
 		key_count=key_count+1
-		print("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(key_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -204,7 +204,6 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0)
 		save_file(out_dict,cache_dir+"/safe_temp/"+k+".safetensors")
 		del w,out_dict,t1,t2
 		flush()
-	print()
 	del sd1,sd2
 
 	if type(v) is str:
