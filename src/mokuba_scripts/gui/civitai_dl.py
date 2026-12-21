@@ -1,6 +1,7 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
 
 from .. import (
 	home_dir,
@@ -30,7 +31,7 @@ class civitai_dl:
 		json.dump(params,f,indent=2)
 		f.close()
 			
-		gui_func("civitai_dl",win)
+		gui_func("civitai_dl",win,os.path.dirname(path))
 	
 	def layout(self):
 		keys=['output','id']

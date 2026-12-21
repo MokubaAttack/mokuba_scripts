@@ -53,4 +53,4 @@ def get_func(path,dtype):
 	json.dump(params,f,indent=2)
 	f.close()
 
-	run_func("get_vae")
+	run_func("get_vae",os.path.dirname(path))

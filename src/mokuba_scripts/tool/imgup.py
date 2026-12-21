@@ -57,4 +57,4 @@ def up_func(path,up_path):
 	json.dump(params,f,indent=2)
 	f.close()
 
-	run_func("imgup")
+	run_func("imgup",os.path.dirname(path))

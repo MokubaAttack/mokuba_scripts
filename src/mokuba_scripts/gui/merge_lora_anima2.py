@@ -1,6 +1,7 @@
 import threading
 import FreeSimpleGUI as sg
 import json
+import os
 
 from ..tool.merge_lora_anima2 import eee
 from .. import (
@@ -28,7 +29,7 @@ class merge_lora_anima2:
 		json.dump(params,f,indent=2)
 		f.close()
 		
-		gui_func("merge_lora_anima2",win)
+		gui_func("merge_lora_anima2",win,os.path.dirname(save_to))
 	def layout(self):
 		grp_rclick_menu={}
 		keys=["ckpt1","ckpt2","ckpt3","ckpt4","w1","w2","w3","w4","id1","id2","id3","id4","out"]

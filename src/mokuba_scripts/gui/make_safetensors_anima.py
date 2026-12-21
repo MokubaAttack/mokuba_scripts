@@ -1,6 +1,7 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
 
 from ..tool.make_safetensors_anima import eee
 from .. import (
@@ -25,7 +26,7 @@ class make_safetensors_anima:
 		json.dump(params,f,indent=2)
 		f.close()
 		
-		gui_func("make_safetensors_anima",win)
+		gui_func("make_safetensors_anima",win,os.path.dirname(out_path))
 	def layout(self):
 		keys=[
 			'ckpt','lora1','lora2','lora3',"out",'w1','w2','w3'

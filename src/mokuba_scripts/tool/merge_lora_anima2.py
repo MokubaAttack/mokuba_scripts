@@ -172,4 +172,4 @@ def mergelora(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("merge_lora_anima2")
+	run_func("merge_lora_anima2",os.path.dirname(save_to))

@@ -275,4 +275,4 @@ def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token=""):
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("merge_ckpt_anima")
+	run_func("merge_ckpt_anima",os.path.dirname(out_path))

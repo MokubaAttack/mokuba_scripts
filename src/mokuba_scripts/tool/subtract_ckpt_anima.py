@@ -319,5 +319,5 @@ def subtractckpt(ckpts,dim,trans,teco,teen,out_path,token=""):
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("subtract_ckpt_anima")
+	run_func("subtract_ckpt_anima",os.path.dirname(out_path))
 	

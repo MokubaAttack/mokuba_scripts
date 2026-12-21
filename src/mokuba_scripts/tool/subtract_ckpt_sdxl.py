@@ -169,4 +169,4 @@ def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token=""):
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("subtract_ckpt_sdxl")
+	run_func("subtract_ckpt_sdxl",os.path.dirname(out_path))

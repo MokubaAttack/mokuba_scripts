@@ -1,6 +1,7 @@
 import threading
 import FreeSimpleGUI as sg
 import json
+import os
 
 from ..tool.imgup import eee
 from .. import (
@@ -20,7 +21,7 @@ class imgup:
 		json.dump(params,f,indent=2)
 		f.close()
 		
-		gui_func("imgup",win)
+		gui_func("imgup",win,os.path.dirname(path))
 		
 	def layout(self):
 		inters=["NEAREST","BOX","LANCZOS","HAMMING","BICUBIC","BILINEAR","select file"]

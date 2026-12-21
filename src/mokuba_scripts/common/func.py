@@ -1,6 +1,20 @@
 from datetime import datetime
 from colorama import Fore
 import re
+import os
+import sys
+import subprocess
+import shutil
+import torch
+
+from .. import (
+	cache_dir,
+	py_path
+)
+from mokuba_scripts.common.icon import (
+	green_icon,
+	red_icon
+)
 
 class log_time:
 	def __init__(self,tool):
@@ -28,32 +42,46 @@ class log_time:
 		output=s+n.strftime("%Y/%m/%d %H:%M:%S")+"|["+self.tool+"] "+com
 		print(output,flush=True,end=self.printend)
 	def run_stamp(self,com):
-		s=""
-		m1=re.match(r"([0-9]+/[0-9]+/[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|\[.+\]\s)(.+)",com)
-		m3=re.match(r"([0-9]+-[0-9]+-[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|\[lycoris\])-INFO:\s(.+)",com)
-		if m1!=None:
-			m2=re.match(r"(.+)\s:\s(.+)",m1.group(2))
-			m4=re.match(r"^([0-9]+)\s/\s([0-9]+)$",m1.group(2))
-			if m4==None:
-				if m2!=None:
-					com=m1.group(1)+Fore.GREEN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
-				elif m1.group(2).startswith("start") or m1.group(2).startswith("end"):
-					com=m1.group(1)+Fore.CYAN+m1.group(2)+Fore.RESET
+		result = re.findall(r'[0-9]+-[0-9]+-[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|', com)
+		for r in result:
+			r1=r.replace("-","/")
+			com=com.replace(r,r1)
+		result = list(re.finditer(r'[0-9]+/[0-9]+/[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|', com))
+		l=len(result)
+		lines=[]
+		for i in range(l):
+			r=result.pop(-1)
+			line=com[r.span()[0]:]
+			lines=[line]+lines
+			com=com.removesuffix(line)
+		for com in lines:
+			s=""
+			m1=re.match(r"([0-9]+/[0-9]+/[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|\[.+\]\s)(.+)",com)
+			m3=re.match(r"([0-9]+/[0-9]+/[0-9]+\s[0-9]+:[0-9]+:[0-9]+\|\[lycoris\])-INFO:\s(.+)",com)
+			if m1!=None:
+				m2=re.match(r"(.+)\s:\s(.+)",m1.group(2))
+				m4=re.match(r"^([0-9]+)\s/\s([0-9]+)$",m1.group(2))
+				if m4==None:
+					if m2!=None:
+						com=m1.group(1)+Fore.GREEN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
+					elif m1.group(2).startswith("start") or m1.group(2).startswith("end"):
+						com=m1.group(1)+Fore.CYAN+m1.group(2)+Fore.RESET
+					else:
+						com=m1.group(1)+Fore.GREEN+m1.group(2)+Fore.RESET
+					if self.printend=="":
+						s="\n"
+						self.printend="\n"
 				else:
-					com=m1.group(1)+Fore.GREEN+m1.group(2)+Fore.RESET
+					self.printend=""
+					s="\r"
+			elif m3!=None:
+				com=m3.group(1)+" "+Fore.GREEN+"INFO"+Fore.RESET+" : "+m3.group(2)
 				if self.printend=="":
 					s="\n"
 					self.printend="\n"
-			else:
-				self.printend=""
-				s="\r"
-		elif m3!=None:
-			com=m3.group(1).replace("-","/")+" "+Fore.GREEN+"INFO"+Fore.RESET+" : "+m3.group(2)
-			if self.printend=="":
-				s="\n"
-				self.printend="\n"
-		output=s+com
-		print(output,end=self.printend,flush=True)
+			output=s+com
+			print(output,end=self.printend,flush=True)
+		return lines
 		
 	def error(self,com):
 		s=""
@@ -64,8 +92,6 @@ class log_time:
 		output=s+n.strftime("%Y/%m/%d %H:%M:%S")+"|["+self.tool+"] "+Fore.RED+com+Fore.RESET
 		print(output,flush=True,end=self.printend)
 		
-import torch
-
 def str_to_dtype(p):
 	if p == "bf16":
 		return torch.bfloat16
@@ -73,30 +99,16 @@ def str_to_dtype(p):
 		return torch.float16
 	else:
 		return torch.float
-		
+
 class SomeError(Exception):
-    def __init__(self, msg):
-        file=msg.removeprefix("look at ")
-        f=open(file,"r")
-        for line in f:
-        	line=line.strip()
-        	print(line)
-        f.close()
+	def __init__(self, msg,out):
+		self.file=out+"/"+os.path.basename(msg)
+		shutil.copy(msg,self.file)
+		os.remove(msg)
+	def __str__(self):
+		return "look at "+self.file
 
-import os
-import sys
-import subprocess
-
-from .. import (
-	cache_dir,
-	py_path
-)
-from mokuba_scripts.common.icon import (
-	green_icon,
-	red_icon
-)
-
-def run_func(tool):
+def run_func(tool,out):
 	log=log_time(tool)
 	exe_path=sys.executable
 	args=[exe_path,py_path,tool]
@@ -119,9 +131,9 @@ def run_func(tool):
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
 	if code!=1:
-		raise SomeError("look at "+cache_dir+"/error_"+tool+".txt")
+		raise SomeError(cache_dir+"/error_"+tool+".txt",out)
 		
-def gui_func(tool,win):
+def gui_func(tool,win,out):
 	log=log_time(tool)
 	win.set_icon(pngbase64=red_icon)
 	for k in win.key_dict:
@@ -153,7 +165,9 @@ def gui_func(tool,win):
 			break
 	fe.close()
 	if code!=1:
-		log.error("SomeError: look at "+cache_dir+"/error"+tool+".txt")
+		shutil.copy(cache_dir+"/error_"+tool+".txt",out+"/error"+tool+".txt")
+		os.remove(cache_dir+"/error_"+tool+".txt")
+		log.error("SomeError: look at "+out+"/error"+tool+".txt")
 		try:
 			win["info_"+tool].update("error")
 			win.set_icon(pngbase64=green_icon)

@@ -1,6 +1,7 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
 
 from ..tool.merge_ckpt_sdxl import eee
 from .. import (
@@ -27,7 +28,7 @@ class merge_ckpt_sdxl:
 		json.dump(params,f,indent=2)
 		f.close()
 		
-		gui_func("merge_ckpt_anima",win)
+		gui_func("merge_ckpt_anima",win,os.path.dirname(out_path))
 	def layout(self):
 		keys=["ckpt1","ckpt2","out","dp","seed","vaefile"]
 		for i in range(21):

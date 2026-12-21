@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import shutil
 
 from ..common.yaml import (
 	mk_yaml,
@@ -95,7 +96,8 @@ def mokuani2(
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
-	for line in res.stdout:
+	while True:
+		line=res.stdout.readline()
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
@@ -103,11 +105,13 @@ def mokuani2(
 		elif line.startswith("Tile "):
 			continue
 		elif line!="":
-			log.run_stamp(line)
-			fo=open(cache_dir+"/log_"+start+".txt","a")
-			fo.write(line+"\n")
-			fo.close()
-	res.wait()
+			lines=log.run_stamp(line)
+			for l in lines:
+				fo=open(cache_dir+"/log_"+start+".txt","a")
+				fo.write(l+"\n")
+				fo.close()
+		if not line and res.poll() is not None:
+			break
 	fe.close()
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -115,9 +119,11 @@ def mokuani2(
 		os.remove(path2)
 	if code!=gpu_num:
 		if gui:
-			log.error("SomeError: look at "+cache_dir+"/error_"+start+".txt")
+			shutil.copy(cache_dir+"/error_"+start+".txt",out_folder+"/error_"+start+".txt")
+			os.remove(cache_dir+"/error_"+start+".txt")
+			log.error("SomeError: look at "+out_folder+"/error_"+start+".txt")
 		else:
-			raise SomeError("look at "+cache_dir+"/error_"+start+".txt")
+			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:
 		os.remove(cache_dir+"/error_"+start+".txt")
 
@@ -217,7 +223,8 @@ def mokusdxl2(
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
-	for line in res.stdout:
+	while True:
+		line=res.stdout.readline()
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
@@ -225,11 +232,13 @@ def mokusdxl2(
 		elif line.startswith("Tile "):
 			continue
 		elif line!="":
-			log.run_stamp(line)
-			fo=open(cache_dir+"/log_"+start+".txt","a")
-			fo.write(line+"\n")
-			fo.close()
-	res.wait()
+			lines=log.run_stamp(line)
+			for l in lines:
+				fo=open(cache_dir+"/log_"+start+".txt","a")
+				fo.write(l+"\n")
+				fo.close()
+		if not line and res.poll() is not None:
+			break
 	fe.close()
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -237,9 +246,11 @@ def mokusdxl2(
 		os.remove(path2)
 	if code!=gpu_num:
 		if gui:
-			log.error("SomeError: look at "+cache_dir+"/error_"+start+".txt")
+			shutil.copy(cache_dir+"/error_"+start+".txt",out_folder+"/error_"+start+".txt")
+			os.remove(cache_dir+"/error_"+start+".txt")
+			log.error("SomeError: look at "+out_folder+"/error_"+start+".txt")
 		else:
-			raise SomeError("look at "+cache_dir+"/error_"+start+".txt")
+			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:
 		os.remove(cache_dir+"/error_"+start+".txt")
 
@@ -339,7 +350,8 @@ def mokusd2(
 	fo.close()
 	res=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=fe,text=True,env=os.environ.copy())
 	code=0
-	for line in res.stdout:
+	while True:
+		line=res.stdout.readline()
 		line=line.strip()
 		if line=="end_mokuba_scripts":
 			code+=1
@@ -347,11 +359,13 @@ def mokusd2(
 		elif line.startswith("Tile "):
 			continue
 		elif line!="":
-			log.run_stamp(line)
-			fo=open(cache_dir+"/log_"+start+".txt","a")
-			fo.write(line+"\n")
-			fo.close()
-	res.wait()
+			lines=log.run_stamp(line)
+			for l in lines:
+				fo=open(cache_dir+"/log_"+start+".txt","a")
+				fo.write(l+"\n")
+				fo.close()
+		if not line and res.poll() is not None:
+			break
 	fe.close()
 	if os.path.exists(cache_dir+"/params.json"):
 		os.remove(cache_dir+"/params.json")
@@ -359,9 +373,11 @@ def mokusd2(
 		os.remove(path2)
 	if code!=gpu_num:
 		if gui:
-			log.error("SomeError: look at "+cache_dir+"/error_"+start+".txt")
+			shutil.copy(cache_dir+"/error_"+start+".txt",out_folder+"/error_"+start+".txt")
+			os.remove(cache_dir+"/error_"+start+".txt")
+			log.error("SomeError: look at "+out_folder+"/error_"+start+".txt")
 		else:
-			raise SomeError("look at "+cache_dir+"/error_"+start+".txt")
+			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:
 		os.remove(cache_dir+"/error_"+start+".txt")
 

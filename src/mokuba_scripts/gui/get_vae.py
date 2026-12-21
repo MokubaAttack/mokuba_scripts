@@ -1,6 +1,7 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
 
 from ..tool.get_vae import eee
 from .. import (
@@ -20,7 +21,7 @@ class get_vae:
 		json.dump(params,f,indent=2)
 		f.close()
 
-		gui_func("get_vae",win)
+		gui_func("get_vae",win,os.path.dirname(path))
 	def layout(self):
 		keys=['ckpt']
 		grp_rclick_menu={}

@@ -1,6 +1,7 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
 
 from .. import home_dir
 from ..tool.accuracy import (
@@ -20,7 +21,7 @@ class accuracy:
 		json.dump(params,f,indent=2)
 		f.close()
 
-		gui_func("accuracy",win)
+		gui_func("accuracy",win,os.path.dirname(path))
 				
 	def layout(self):
 		keys=['ckpt']

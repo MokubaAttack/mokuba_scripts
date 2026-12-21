@@ -34,7 +34,7 @@ class kaggle_dl:
 		json.dump(params,f,indent=2)
 		f.close()
 			
-		gui_func("kaggle_dl",win)
+		gui_func("kaggle_dl",win,path)
 	
 	def layout(self):
 		keys=['output','id',"owner"]

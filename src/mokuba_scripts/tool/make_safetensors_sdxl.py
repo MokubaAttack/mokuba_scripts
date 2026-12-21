@@ -155,4 +155,4 @@ def makesafe(base_path,loras,ws,out_path,vae,token=""):
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("make_safetensors_sdxl")
+	run_func("make_safetensors_sdxl",os.path.dirname(out_path))

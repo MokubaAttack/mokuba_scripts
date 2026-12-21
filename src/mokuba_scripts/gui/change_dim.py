@@ -1,6 +1,7 @@
 import FreeSimpleGUI as sg
 import threading
 import json
+import os
 
 from ..tool.change_dim import (
 	choices,
@@ -27,7 +28,7 @@ class change_dim:
 		json.dump(params,f,indent=2)
 		f.close()
 
-		gui_func("change_dim",win)
+		gui_func("change_dim",win,os.path.dirname(path))
 	def layout(self):
 		keys=['ckpt',"dim"]
 		grp_rclick_menu={}

@@ -1,4 +1,5 @@
 import json
+import os
 
 from ..common.func import (
 	log_time,
@@ -17,7 +18,7 @@ def dlc(ver_id,path,token):
 	json.dump(params,f,indent=2)
 	f.close()
 		
-	run_func("civitai_dl")
+	run_func("civitai_dl",os.path.dirname(path))
 		
 def dlk(ownername,dataname,username,token,path):
 	params={
@@ -32,4 +33,4 @@ def dlk(ownername,dataname,username,token,path):
 	json.dump(params,f,indent=2)
 	f.close()
 		
-	run_func("kaggle_dl")
+	run_func("kaggle_dl",path)

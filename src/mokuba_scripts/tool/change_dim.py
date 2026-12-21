@@ -171,4 +171,4 @@ def change_func(
 	json.dump(params,f,indent=2)
 	f.close()
 
-	run_func("change_dim")
+	run_func("change_dim",os.path.dirname(path))

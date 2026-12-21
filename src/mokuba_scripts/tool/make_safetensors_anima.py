@@ -193,4 +193,4 @@ def makesafe(base_path,loras,ws,out_path,ff,token=""):
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("make_safetensors_anima")
+	run_func("make_safetensors_anima",os.path.dirname(out_path))

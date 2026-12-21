@@ -214,4 +214,4 @@ def mergelora(
 	json.dump(params,f,indent=2)
 	f.close()
 	
-	run_func("merge_lora_sdxl")
+	run_func("merge_lora_sdxl",os.path.dirname(save_to))

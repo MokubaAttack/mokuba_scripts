@@ -1,6 +1,7 @@
 import threading
 import FreeSimpleGUI as sg
 import json
+import os
 
 from ..tool.subtract_ckpt_sdxl import eee
 from .. import (
@@ -26,7 +27,7 @@ class subtract_ckpt_sdxl:
 		json.dump(params,f,indent=2)
 		f.close()
 		
-		gui_func("subtract_ckpt_sdxl",win)
+		gui_func("subtract_ckpt_sdxl",win,os.path.dirname(out_path))
 	def layout(self):
 		keys=["ckpt1","ckpt2","out","dim"]
 	

@@ -59,4 +59,4 @@ def change_func(path,t):
 	json.dump(params,f,indent=2)
 	f.close()
 
-	run_func("accuracy")
+	run_func("accuracy",os.path.dirname(path))

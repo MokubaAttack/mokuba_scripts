@@ -1,4 +1,5 @@
 import json
+import os
 
 from ..common.func import (
 	log_time,
@@ -16,7 +17,7 @@ def up_drop(path,path2,url):
 	json.dump(params,f,indent=2)
 	f.close()
 		
-	run_func("dropbox_upload")
+	run_func("dropbox_upload",os.path.dirname(path))
 		
 def down_drop(path,path2,url):
 	params={
@@ -28,4 +29,4 @@ def down_drop(path,path2,url):
 	json.dump(params,f,indent=2)
 	f.close()
 		
-	run_func("dropbox_download")
+	run_func("dropbox_download",os.path.dirname(path2))
