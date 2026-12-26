@@ -7,7 +7,8 @@ import json
 
 from ..anima.animackpt2 import (
 	safe2diff,
-	folder2diff
+	folder2diff,
+	check_anima_base1
 )
 from ..common.diff2 import diff2anima
 from ..common.flush import flush
@@ -17,7 +18,10 @@ from ..common.func import (
 	log_time,
 	run_func
 )
-from .. import cache_dir
+from .. import (
+	cache_dir,
+	home_dir
+)
 
 eee="_merge_ckpt_anima"
 
@@ -56,6 +60,12 @@ def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 		ff=(True,True,True,True)
 	else:
 		ff=(True,True,False,False)
+		
+	if not(os.path.exists(home_dir+"/AnimaBaseV1")):
+		log.stamp(com="download anima base data : circlestone-labs/Anima-Base-v1.0-Diffusers")
+		if win==1:
+			print("gui:download anima base data : circlestone-labs/Anima-Base-v1.0-Diffusers")
+	check_anima_base1()
 
 	log.stamp("load ckpt : "+ckpts[0])
 	if win==1:
@@ -106,7 +116,7 @@ def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 		print("gui:merge")
 	for k in keys0:
 		key_count=key_count+1
-		log.stamp(str(key_count)+" / "+str(key_sum))
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -177,7 +187,7 @@ def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys1:
 		key_count=key_count+1
-		log.stamp("\rmerge : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -243,7 +253,7 @@ def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys2:
 		key_count=key_count+1
-		log.stamp(str(key_count)+" / "+str(key_sum))
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
@@ -309,7 +319,7 @@ def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 
 	for k in keys3:
 		key_count=key_count+1
-		log.stamp(str(key_count)+" / "+str(key_sum))
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 

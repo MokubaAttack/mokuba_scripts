@@ -76,6 +76,9 @@ def mokuani(
 	log.stamp(com="start")
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
 	
+	if not(os.path.exists(out_folder)) and is_main_process:
+		os.makedirs(out_folder)
+	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
 	base_safe=str(base_safe)
 	m=re.match(r"[0-9]+$",base_safe)
@@ -308,8 +311,10 @@ def mokusdxl(
 		is_main_process=True
 	log=log_time("mokusdxl:"+str(process_ind))
 	log.stamp(com="start")
-
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
+	
+	if not(os.path.exists(out_folder)) and is_main_process:
+		os.makedirs(out_folder)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
 	base_safe=str(base_safe)
@@ -693,8 +698,10 @@ def mokusd(
 		is_main_process=True
 	log=log_time("mokusd:"+str(process_ind))
 	log.stamp(com="start")
-
 	seed,pic_number=make_seed(seed,pic_number,process_ind,count)
+	
+	if not(os.path.exists(out_folder)) and is_main_process:
+		os.makedirs(out_folder)
 	
 	safe_folder=out_folder.removesuffix(os.path.basename(out_folder))
 	base_safe=str(base_safe)

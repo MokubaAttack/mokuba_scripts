@@ -94,7 +94,7 @@ def subtractckpt2(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		print("gui:subtract")
 	for k in keys0:
 		key_count=key_count+1
-		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
@@ -161,7 +161,7 @@ def subtractckpt2(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		
 	for k in keys1:
 		key_count=key_count+1
-		print("\rsubtract : "+str(key_count)+" / "+str(dict_sum),end="")
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 
@@ -230,7 +230,7 @@ def subtractckpt2(ckpts,dim,trans,teco,teen,out_path,token="",win=0):
 		
 	for k in keys2:
 		key_count=key_count+1
-		log.stamp(str(key_count)+" / "+str(key_sum))
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 

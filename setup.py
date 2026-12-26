@@ -44,15 +44,14 @@ def extras_need(w):
 if __name__=="__main__":
 	setup(
 		name='mokuba_scripts',
-		version='1.2.13',
+		version='1.3.0',
 		author='mokuba_attack',
 		author_email='mokuatta@nigge.rs',
 		package_dir={
 			"diffusers":"src/submodules/diffusers",
 			"mokuba_scripts":"src/mokuba_scripts",
 		},
-		packages=find_packages("src") \
-			+["diffusers.modular_pipelines.anima"],
+		packages=find_packages("src")+["diffusers.modular_pipelines.anima"],
 		include_package_data=True,
 		description='This is a script that I use when I create images by diffusers.',
 		long_description=open('README.md').read(),

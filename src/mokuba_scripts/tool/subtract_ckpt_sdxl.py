@@ -80,7 +80,7 @@ def subtractckpt2(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 		print("gui:subtract")
 	for k in keys0:
 		key_count=key_count+1
-		log.stamp(str(key_count)+" / "+str(key_sum))
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:subtract : "+str(key_count)+" / "+str(dict_sum))
 

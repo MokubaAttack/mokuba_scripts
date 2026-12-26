@@ -88,7 +88,7 @@ def mergeckpt2(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0
 		print("gui:merge")
 	for k in sdxl_data:
 		key_count=key_count+1
-		log.stamp(str(key_count)+" / "+str(key_sum))
+		log.stamp(str(key_count)+" / "+str(dict_sum))
 		if win==1:
 			print("\ngui:merge : "+str(key_count)+" / "+str(dict_sum))
 
