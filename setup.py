@@ -44,7 +44,7 @@ def extras_need(w):
 if __name__=="__main__":
 	setup(
 		name='mokuba_scripts',
-		version='1.2.13',
+		version='1.3.0',
 		author='mokuba_attack',
 		author_email='mokuatta@nigge.rs',
 		package_dir={

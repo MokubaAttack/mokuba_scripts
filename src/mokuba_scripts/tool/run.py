@@ -2,7 +2,6 @@ import json
 import os
 import subprocess
 import sys
-import shutil
 
 from ..common.yaml import (
 	mk_yaml,
@@ -119,9 +118,8 @@ def mokuani2(
 		os.remove(path2)
 	if code!=gpu_num:
 		if gui:
-			shutil.copy(cache_dir+"/error_"+start+".txt",out_folder+"/error_"+start+".txt")
-			os.remove(cache_dir+"/error_"+start+".txt")
-			log.error("SomeError: look at "+out_folder+"/error_"+start+".txt")
+			err=SomeError(cache_dir+"/error_"+start+".txt",out_folder)
+			log.error(err.gui_msg())
 		else:
 			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:
@@ -246,9 +244,8 @@ def mokusdxl2(
 		os.remove(path2)
 	if code!=gpu_num:
 		if gui:
-			shutil.copy(cache_dir+"/error_"+start+".txt",out_folder+"/error_"+start+".txt")
-			os.remove(cache_dir+"/error_"+start+".txt")
-			log.error("SomeError: look at "+out_folder+"/error_"+start+".txt")
+			err=SomeError(cache_dir+"/error_"+start+".txt",out_folder)
+			log.error(err.gui_msg())
 		else:
 			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:
@@ -373,9 +370,8 @@ def mokusd2(
 		os.remove(path2)
 	if code!=gpu_num:
 		if gui:
-			shutil.copy(cache_dir+"/error_"+start+".txt",out_folder+"/error_"+start+".txt")
-			os.remove(cache_dir+"/error_"+start+".txt")
-			log.error("SomeError: look at "+out_folder+"/error_"+start+".txt")
+			err=SomeError(cache_dir+"/error_"+start+".txt",out_folder)
+			log.error(err.gui_msg())
 		else:
 			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:

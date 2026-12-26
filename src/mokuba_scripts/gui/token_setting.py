@@ -1,8 +1,13 @@
 import json
 import FreeSimpleGUI as sg
 import os
+import glob
+import shutil
 
-from .. import config_dir
+from .. import (
+	config_dir,
+	cache_dir
+)
 
 eee="_token_setting"
 
@@ -13,6 +18,13 @@ class token_setting:
 		"kaggle_username":"",
 		"huggingface_token":"",
 	}
+	def del_cache(self):
+		l=glob.glob(cache_dir+"/*")
+		for line in l:
+			if os.path.isdir(line):
+				shutil.rmtree(line)
+			else:
+				os.remove(line)
 	def load_token(self,window):
 		if os.path.exists(config_dir+"/token.json"):
 			f=open(config_dir+"/token.json","r")
@@ -50,6 +62,7 @@ class token_setting:
 			[sg.Text("kaggle_username"), sg.Input(default_text="",key="kaggle_username"+eee,right_click_menu=grp_rclick_menu["kaggle_username"+eee])],
 			[sg.Text("kaggle_token"), sg.Input(default_text="",key="kaggle_token"+eee,right_click_menu=grp_rclick_menu["kaggle_token"+eee])],
 			[sg.Text("huggingface_token"), sg.Input(default_text="",key="huggingface_token"+eee,right_click_menu=grp_rclick_menu["huggingface_token"+eee])],
+			[sg.Button('Delete Cache', key='del_cache'+eee)],
 			[sg.Button('SAVE', key='SAVE'+eee),sg.Button('EXIT', key='EXIT'+eee),sg.Button('MENU', key='MENU'+eee)]
 		]
 	
@@ -60,6 +73,8 @@ class token_setting:
 			return self,True
 		elif event=="SAVE"+eee:
 			self.save_token(values)
+		elif event=='del_cache'+eee:
+			self.del_cache()
 		return self,False
 	
 	def fin_func(self):

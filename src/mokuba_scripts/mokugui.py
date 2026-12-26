@@ -10,7 +10,10 @@ from .gui.func import (
 	change_window,
 	tools
 )
-from . import config_dir
+from . import (
+	config_dir,
+	__version__
+)
 
 def main():
 	layout=[]
@@ -26,7 +29,25 @@ def main():
 		finalize=True
 	)
 
+	set_window_size=False
+	if not(os.path.exists(config_dir+"/version.txt")):
+		set_window_size=True
+		f=open(config_dir+"/version.txt","w")
+		f.write(__version__)
+		f.close()
+	else:
+		f=open(config_dir+"/version.txt","r")
+		v=f.read()
+		f.close()
+		if v!=__version__:
+			set_window_size=True
+			f=open(config_dir+"/version.txt","w")
+			f.write(__version__)
+			f.close()
 	if not(os.path.exists(config_dir+"/window_size.json")):
+		set_window_size=True
+		
+	if set_window_size:
 		win_x,win_y=window.get_screen_dimensions()
 		window.move(x=win_x+10,y=win_y+10)
 		

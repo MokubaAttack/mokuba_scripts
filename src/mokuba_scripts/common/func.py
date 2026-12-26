@@ -16,6 +16,34 @@ from mokuba_scripts.common.icon import (
 	red_icon
 )
 
+def ipython_except(exc_tuple=None, filename=None, tb_offset=None, exception_only=False, running_compiled_code=False):
+	new_exc_tuple = exc_tuple or sys.exc_info()
+	m=re.match(r"<class '.*SomeError'>",str(new_exc_tuple[0]))
+	if m!=None:
+		return print(new_exc_tuple[1])
+	else:
+		return init_traceback_func(exc_tuple, filename, tb_offset, exception_only, running_compiled_code)
+		
+def python_except(etype, value, tb):
+	m=re.match(r"<class '.*SomeError'>",str(etype))
+	if m!=None:
+		return print(value)
+	else:
+		return init_traceback_func(etype, value, tb)
+
+if not("init_traceback_func" in globals()):
+	try:
+		ip = get_ipython()
+		init_traceback_func=ip.showtraceback
+	except:
+		init_traceback_func=sys.excepthook
+		
+try:
+	ip = get_ipython()
+	ip.showtraceback=ipython_except
+except:
+	sys.excepthook=python_except
+
 class log_time:
 	def __init__(self,tool):
 		self.tool=tool
@@ -106,7 +134,12 @@ class SomeError(Exception):
 		shutil.copy(msg,self.file)
 		os.remove(msg)
 	def __str__(self):
-		return "look at "+self.file
+		f=open(self.file,"r")
+		out=f.read()+Fore.RED+"save error log in "+self.file+Fore.RESET
+		f.close()
+		return out
+	def gui_msg(self):
+		return "SomeError: save error log in "+self.file
 
 def run_func(tool,out):
 	log=log_time(tool)
@@ -165,9 +198,8 @@ def gui_func(tool,win,out):
 			break
 	fe.close()
 	if code!=1:
-		shutil.copy(cache_dir+"/error_"+tool+".txt",out+"/error"+tool+".txt")
-		os.remove(cache_dir+"/error_"+tool+".txt")
-		log.error("SomeError: look at "+out+"/error"+tool+".txt")
+		err=SomeError(cache_dir+"/error_"+tool+".txt",out)
+		log.error(err.gui_msg())
 		try:
 			win["info_"+tool].update("error")
 			win.set_icon(pngbase64=green_icon)
