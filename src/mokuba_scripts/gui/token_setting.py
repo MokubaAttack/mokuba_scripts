@@ -37,7 +37,15 @@ class token_setting:
 				window[k+eee].update(sd[k])
 			else:
 				window[k+eee].update(self.dv[k])
-	
+		if os.path.exists(config_dir+"/initial_window_location.txt"):
+			f=open(config_dir+"/initial_window_location.txt","r")
+			l=f.read()
+			f.close()
+			if not(l in ["center","upper left"]):
+				l="center"
+		else:
+			l="center"
+		window["iwl"+eee].update(l)
 	def save_token(self,vs):
 		out_sd={}
 		for key in self.dv:
@@ -63,6 +71,7 @@ class token_setting:
 			[sg.Text("kaggle_token"), sg.Input(default_text="",key="kaggle_token"+eee,right_click_menu=grp_rclick_menu["kaggle_token"+eee])],
 			[sg.Text("huggingface_token"), sg.Input(default_text="",key="huggingface_token"+eee,right_click_menu=grp_rclick_menu["huggingface_token"+eee])],
 			[sg.Button('Delete Cache', key='del_cache'+eee)],
+			[sg.Text("initial winodw location"),sg.Combo(default_value="center",key="iwl"+eee,values=["center","upper left"],enable_events=True)],
 			[sg.Button('SAVE', key='SAVE'+eee),sg.Button('EXIT', key='EXIT'+eee),sg.Button('MENU', key='MENU'+eee)]
 		]
 	
@@ -75,6 +84,10 @@ class token_setting:
 			self.save_token(values)
 		elif event=='del_cache'+eee:
 			self.del_cache()
+		elif event=="iwl"+eee:
+			f=open(config_dir+"/initial_window_location.txt","w")
+			f.write(values["iwl"+eee])
+			f.close()
 		return self,False
 	
 	def fin_func(self):

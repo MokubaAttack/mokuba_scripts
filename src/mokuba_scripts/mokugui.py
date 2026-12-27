@@ -82,7 +82,16 @@ def main():
 		f.close()
 
 	change_window(window,"mokugui")
-	window.move_to_center()
+	if os.path.exists(config_dir+"/initial_window_location.txt"):
+		f=open(config_dir+"/initial_window_location.txt","r")
+		l=f.read()
+		f.close()
+		if l=="upper left":
+			window.move(x=0,y=0)
+		else:
+			window.move_to_center()
+	else:
+		window.move_to_center()
 
 	while True:
 		event, values = window.read()

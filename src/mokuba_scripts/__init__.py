@@ -6,7 +6,7 @@ from accelerate.commands import accelerate_cli
 import sys
 import subprocess
 
-__version__="1.3.0"
+__version__="1.3.1"
 
 home_dir=os.environ.get('LOCALAPPDATA',os.path.expanduser("~"))+"/mokuba_home"
 home_dir=home_dir.replace("\\","/")
