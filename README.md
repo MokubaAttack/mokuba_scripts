@@ -133,7 +133,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#NEAREST, BOX, BILINEAR, HAMMING, BICUBIC, LANCZOS
 	#If you input pth file of ESRGAN, images are upscaled by ESRGAN.
 	step2 = 15,
-	#Tile scale ( a parameter of Tile Upscaler)
+	#Hires steps ( a parameter of hires.fix )
 	ss = 0.5,
 	#denoising_strength ( a parameter of hires.fix and Tile Upscaler )
 	pos_emb = [],
@@ -146,7 +146,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#vae file path or version id of civitai
 	#When you input version id of civitai, token is needed.
 	step3 = 20,
-	#num_inference_steps for tile upscaler
+	#tile steps ( a parameter of Tile Upscaler )
 	up2 = 1.5,
 	#tile upscale ( a parameter of Tile Upscaler )
 	ccs = 0,
@@ -221,7 +221,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#NEAREST, BOX, BILINEAR, HAMMING, BICUBIC, LANCZOS
 	#If you input pth file of ESRGAN, images are upscaled by ESRGAN.
 	step2 = 15,
-	#Tile scale ( a parameter of Tile Upscaler)
+	#Hires steps ( a parameter of hires.fix )
 	ss = 0.5,
 	#denoising_strength ( a parameter of hires.fix and Tile Upscaler )
 	pos_emb = [],
@@ -234,7 +234,7 @@ pip install "mokuba_scripts[cpu] @ git+https://github.com/MokubaAttack/mokuba_sc
 	#vae file path or version id of civitai
 	#When you input version id of civitai, token is needed.
 	step3 = 20,
-	#num_inference_steps for tile upscaler
+	#tile steps ( a parameter of Tile Upscaler )
 	up2 = 1.5,
 	#tile upscale ( a parameter of Tile Upscaler )
 	ccs = 0,
