@@ -5,7 +5,7 @@ from .func import log_time
 
 def up_drop(path,path2,url):
 	log=log_time("dropbox_upload")
-	log.stamp("start")
+	log.stamp("start : "+path2)
 	dbx=dropbox.Dropbox(
 		oauth2_refresh_token=url[2],
 		app_key=url[0],
@@ -47,7 +47,7 @@ def up_drop(path,path2,url):
 	
 def down_drop(path,path2,url):
 	log=log_time("dropbox_download")
-	log.stamp("start")
+	log.stamp("start : "+path2)
 	dbx=dropbox.Dropbox(
 		oauth2_refresh_token=url[2],
 		app_key=url[0],

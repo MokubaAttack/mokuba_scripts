@@ -50,14 +50,14 @@ class log_time:
 		n=datetime.now()
 		m1=re.match(r"^([0-9]+)\s/\s([0-9]+)$",com)
 		if m1==None:
-			if com=="start":
+			if com.startswith("start"):
 				self.start=round(n.timestamp())
 			elif com=="end":
 				self.end=round(n.timestamp())
 				need=self.end-self.start
 				need_min=int(need/60)
 				need_sec=need-60*need_min
-				com="end"+" "+str(need_min)+"min"+str(need_sec)+"sec"
+				com="end"+" : "+str(need_min)+"min"+str(need_sec)+"sec"
 			if self.printend=="":
 				s="\n"
 				self.printend="\n"
@@ -88,8 +88,11 @@ class log_time:
 				m4=re.match(r"^([0-9]+)\s/\s([0-9]+)$",m1.group(2))
 				if m4==None:
 					if m2!=None:
-						com=m1.group(1)+Fore.GREEN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
-					elif m1.group(2).startswith("start") or m1.group(2).startswith("end"):
+						if m2.group(1)=="start" or m2.group(1)=="end":
+							com=m1.group(1)+Fore.CYAN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
+						else:
+							com=m1.group(1)+Fore.GREEN+m2.group(1)+Fore.RESET+" : "+m2.group(2)
+					elif m1.group(2)=="start" or m1.group(2)=="end":
 						com=m1.group(1)+Fore.CYAN+m1.group(2)+Fore.RESET
 					else:
 						com=m1.group(1)+Fore.GREEN+m1.group(2)+Fore.RESET
@@ -128,6 +131,8 @@ def str_to_dtype(p):
 class SomeError(Exception):
 	def __init__(self, msg,out):
 		self.file=out+"/"+os.path.basename(msg)
+		if not(os.path.exists(out)):
+			os.makedirs(out)
 		shutil.copy(msg,self.file)
 		os.remove(msg)
 	def __str__(self):

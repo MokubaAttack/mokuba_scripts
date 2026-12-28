@@ -10,7 +10,7 @@ from .func import log_time
 
 def dlc(ver_id,path,token,win=0):
 	log=log_time("civitai_dl")
-	log.stamp("start")
+	log.stamp("start : "+path)
 	if win==1:
 		print("gui:download",flush=True)
 	url = "https://civitai.com/api/download/models/"+str(ver_id)+"?token="+str(token)
@@ -82,7 +82,7 @@ def dlc(ver_id,path,token,win=0):
 
 def dlk(ownername,dataname,username,token,path,win=0):
 	log=log_time("kaggle_dl")
-	log.stamp("start")
+	log.stamp("start : "+ownername+"/"+dataname)
 	if win==1:
 		print("gui:download",flush=True)
 	url="https://www.kaggle.com/api/v1/datasets/download/"+ownername+"/"+dataname
