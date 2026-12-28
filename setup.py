@@ -12,31 +12,31 @@ def extras_need(w):
 		tri="triton @ https://download-r2.pytorch.org/whl/triton-3.8.0-cp3"+v+"-cp3"+v+"-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
 	elif p=="win32":
 		p="win_amd64"
-		tri="triton-windows==3.8.0.post28"
+		tri="triton-windows==3.8.0.post30"
 	else:
 		need=[
-			"torch>=2.14.0",
-			"torchvision>=0.29.0",
+			"torch>=2.14.1",
+			"torchvision>=0.29.1",
 			"triton>=3.8.0",
 		]
 		return need
 
 	if w=="cuda":
 		need=[
-			"torch @ https://download-r2.pytorch.org/whl/cu130/torch-2.14.0%2Bcu130-cp3"+v+"-cp3"+v+"-"+p+".whl",
-			"torchvision @ https://download-r2.pytorch.org/whl/cu130/torchvision-0.29.0%2Bcu130-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torch @ https://download-r2.pytorch.org/whl/cu130/torch-2.14.1%2Bcu130-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torchvision @ https://download-r2.pytorch.org/whl/cu130/torchvision-0.29.1%2Bcu130-cp3"+v+"-cp3"+v+"-"+p+".whl",
 			tri,
 		]
 	elif w=="xpu":
 		need=[
-			"torch @ https://download-r2.pytorch.org/whl/xpu/torch-2.11.0%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
-			"torchvision @ https://download-r2.pytorch.org/whl/xpu/torchvision-0.26.0%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
-			"triton-xpu @ https://download-r2.pytorch.org/whl/triton_xpu-3.7.0-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torch @ https://download-r2.pytorch.org/whl/xpu/torch-2.14.1%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torchvision @ https://download-r2.pytorch.org/whl/xpu/torchvision-0.29.1%2Bxpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"triton-xpu @ https://download-r2.pytorch.org/whl/triton_xpu-3.8.0-cp3"+v+"-cp3"+v+"-"+p+".whl",
 		]
 	else:
 		need=[
-			"torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.0%2Bcpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
-			"torchvision @ https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.0%2Bcpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
+			"torchvision @ https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp3"+v+"-cp3"+v+"-"+p+".whl",
 			tri,
 		]
 	return need
@@ -44,7 +44,7 @@ def extras_need(w):
 if __name__=="__main__":
 	setup(
 		name='mokuba_scripts',
-		version='1.3.1',
+		version='1.3.2',
 		author='mokuba_attack',
 		author_email='mokuatta@nigge.rs',
 		package_dir={
