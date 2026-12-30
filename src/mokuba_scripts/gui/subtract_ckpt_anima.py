@@ -6,13 +6,14 @@ import os
 from ..tool.subtract_ckpt_anima import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 class subtract_ckpt_anima:
-	def run(self,ckpts,dim,trans,teco,teen,out_path,token,win):
+	def run(self,ckpts,dim,trans,teco,teen,out_path,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"ckpts":ckpts,
 			"dim":dim,
@@ -89,7 +90,7 @@ class subtract_ckpt_anima:
 				except:
 					token=""
 				
-				self.thread1 = threading.Thread(target=self.run,args=(paths,dim,trans_out,teco_out,teen_out,out_path,window,token))
+				self.thread1 = threading.Thread(target=self.run,args=(paths,dim,trans_out,teco_out,teen_out,out_path,window))
 				self.thread1.start()
 		return self,False
 		

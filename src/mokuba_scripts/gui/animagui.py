@@ -125,13 +125,6 @@ class animagui:
 			except:
 				step2=16
 			values["hs"]=str(step2)
-
-		try:
-			with open(config_dir+"/token.json","r") as f:
-				d = json.load(f)
-			token=d["civitai_token"]
-		except:
-			token=""
 			
 		try:
 			shift=float(values["shift"])
@@ -183,7 +176,6 @@ class animagui:
 			seed=seed,
 			out_folder=values["out"],
 			base_safe=values["input"],
-			url=[],
 			dtype=values["dtype"],
 			x=x,
 			y=y,
@@ -192,7 +184,6 @@ class animagui:
 			Interpolation=values["hum"],
 			step2=step2,
 			ss=ss,
-			token=token,
 			gpu_num=gpu_num,
 			shift=shift,
 			clip_skip=clip_skip,

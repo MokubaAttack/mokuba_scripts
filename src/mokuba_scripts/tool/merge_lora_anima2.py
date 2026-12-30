@@ -13,6 +13,7 @@ from ..common.func import (
 	run_func
 )
 from .. import cache_dir
+from ..common.get_token import get_token
 
 eee="_merge_lora_anima2"
 
@@ -156,6 +157,7 @@ def mergelora(
 	dof=False,
 	token="",
 ):
+	token,_,_,_=get_token("","","","")
 	params={
 		"loras":loras,
 		"weights":weights,

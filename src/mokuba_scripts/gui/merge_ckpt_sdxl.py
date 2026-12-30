@@ -6,13 +6,14 @@ import os
 from ..tool.merge_ckpt_sdxl import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 	
 class merge_ckpt_sdxl:
-	def run(self,ckpts,weights,v,out_path,mode,dp,seed,token,win):
+	def run(self,ckpts,weights,v,out_path,mode,dp,seed,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"ckpts":ckpts,
 			"weights":weights,
@@ -174,15 +175,8 @@ class merge_ckpt_sdxl:
 					dp=0
 					seed=0
 					mode="normal"
-				
-				try:
-					with open(config_dir+"/token.json","r") as f:
-						d = json.load(f)
-					token=d["civitai_token"]
-				except:
-					token=""
 
-				self.thread1 = threading.Thread(target=self.run,args=(ckpts,weights,v,out_path,mode,dp,seed,token,window))
+				self.thread1 = threading.Thread(target=self.run,args=(ckpts,weights,v,out_path,mode,dp,seed,window))
 				self.thread1.start()
 		elif event=="block"+eee:
 			self.change_layout(window,values)

@@ -4,29 +4,21 @@ import json
 
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 eee="_kaggle_dl"
 
 class kaggle_dl:
 	def run(self,ownername,dataname,path,win):
-		try:
-			with open(config_dir+"/token.json","r") as f:
-				d = json.load(f)
-			t=d["kaggle_token"]
-			username=d["kaggle_username"]
-		except:
-			t=""
-			username=""
-			
+		_,_,username,token=get_token("","","","")
 		params={
 			"ownername":ownername,
 			"dataname":dataname,
 			"username":username,
-			"token":t,
+			"token":token,
 			"path":path,
 			"win":1
 		}

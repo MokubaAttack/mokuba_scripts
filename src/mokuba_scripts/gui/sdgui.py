@@ -193,13 +193,6 @@ class sdgui:
 			values["tu"]=""
 			values["ts"]=""
 			values["ccs"]=""
-
-		try:
-			with open(config_dir+"/token.json","r") as f:
-				d = json.load(f)
-			token=d["civitai_token"]
-		except:
-			token=""
 			
 		try:
 			gpu_num=int(values["gpu_number"])
@@ -244,7 +237,6 @@ class sdgui:
 			seed=seed,
 			out_folder=values["out"],
 			base_safe=values["input"],
-			url=[],
 			dtype=values["dtype"],
 			x=x,
 			y=y,
@@ -264,7 +256,6 @@ class sdgui:
 			cs=cs,
 			qprompt="masterpiece, best quality, ultra detailed",
 			qn_prompt="worst quality, low quality, normal quality",
-			token=token,
 			gpu_num=gpu_num,
 			gui=True,
 		)

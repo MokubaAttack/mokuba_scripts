@@ -53,11 +53,6 @@ def mokuani(
 	clip_skip=1,
 	device=None,
 ):
-	if not(isinstance(url, list)):
-		url=[]
-	if len(url)!=3:
-		url=[]
-
 	dtype=str_to_dtype(dtype)
 
 	if device==None:
@@ -170,7 +165,7 @@ def mokuani(
 
 		meta["input"]=out_folder+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -184,7 +179,7 @@ def mokuani(
 	if mode==0:
 		if device==None:
 			distributed_state.wait_for_everyone()
-		if url!=[] and is_main_process:
+		if url!="" and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
@@ -231,7 +226,7 @@ def mokuani(
 
 		meta["input"]=out_folder+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -244,7 +239,7 @@ def mokuani(
 
 	if device==None:
 		distributed_state.wait_for_everyone()
-	if url!=[] and is_main_process:
+	if url!="" and is_main_process:
 		shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 		drop_path=ut+".zip"
 		up_drop("archive_shutil.zip",drop_path,url)
@@ -290,11 +285,6 @@ def mokusdxl(
 	token="",
 	device=None,
 ):
-	if not(isinstance(url, list)):
-		url=[]
-	if len(url)!=3:
-		url=[]
-
 	dtype=str_to_dtype(dtype)
 
 	if device==None:
@@ -490,7 +480,7 @@ def mokusdxl(
 
 		meta["input"]=out_folder+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -504,7 +494,7 @@ def mokusdxl(
 	if mode==0:
 		if device==None:
 			distributed_state.wait_for_everyone()
-		if url!=[] and is_main_process:
+		if url!="" and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
@@ -550,7 +540,7 @@ def mokusdxl(
 
 		meta["input"]=out_folder+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -564,7 +554,7 @@ def mokusdxl(
 	if mode==1:
 		if device==None:
 			distributed_state.wait_for_everyone()
-		if url!=[] and is_main_process:
+		if url!="" and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
@@ -618,7 +608,7 @@ def mokusdxl(
 	
 		meta["input"]=out_folder+"/2/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/2/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -631,7 +621,7 @@ def mokusdxl(
 
 	if device==None:
 		distributed_state.wait_for_everyone()
-	if url!=[] and is_main_process:
+	if url!="" and is_main_process:
 		shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 		drop_path=ut+".zip"
 		up_drop("archive_shutil.zip",drop_path,url)
@@ -677,11 +667,6 @@ def mokusd(
 	token="",
 	device=None,
 ):
-	if not(isinstance(url, list)):
-		url=[]
-	if len(url)!=3:
-		url=[]
-
 	dtype=str_to_dtype(dtype)
 
 	if device==None:
@@ -877,7 +862,7 @@ def mokusd(
 
 		meta["input"]=out_folder+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/0/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -891,7 +876,7 @@ def mokusd(
 	if mode==0:
 		if device==None:
 			distributed_state.wait_for_everyone()
-		if url!=[] and is_main_process:
+		if url!="" and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
@@ -937,7 +922,7 @@ def mokusd(
 
 		meta["input"]=out_folder+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/1/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -951,7 +936,7 @@ def mokusd(
 	if mode==1:
 		if device==None:
 			distributed_state.wait_for_everyone()
-		if url!=[] and is_main_process:
+		if url!="" and is_main_process:
 			shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 			drop_path=ut+".zip"
 			up_drop("archive_shutil.zip",drop_path,url)
@@ -1005,7 +990,7 @@ def mokusd(
 
 		meta["input"]=out_folder+"/2/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 		plus_meta(meta,img)
-		if url!=[]:
+		if url!="":
 			drop_path=ut+"/2/"+str(count*i+process_ind)+"_"+str(s)+".jpg"
 			up_drop(meta["input"],drop_path,url)
 		if os.path.exists(cache_dir+"/stop_thread"):
@@ -1018,7 +1003,7 @@ def mokusd(
 
 	if device==None:
 		distributed_state.wait_for_everyone()
-	if url!=[] and is_main_process:
+	if url!="" and is_main_process:
 		shutil.make_archive('archive_shutil', format='zip', root_dir=out_folder)
 		drop_path=ut+".zip"
 		up_drop("archive_shutil.zip",drop_path,url)

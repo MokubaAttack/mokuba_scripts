@@ -17,6 +17,10 @@ class token_setting:
 		"kaggle_token":"",
 		"kaggle_username":"",
 		"huggingface_token":"",
+		"dropbox_app_key":"",
+		"dropbox_app_secret":"",
+		"dropbox_refresh_token":"",
+		"dropbox_upload":False,
 	}
 	def del_cache(self):
 		l=glob.glob(cache_dir+"/*")
@@ -70,6 +74,10 @@ class token_setting:
 			[sg.Text("kaggle_username"), sg.Input(default_text="",key="kaggle_username"+eee,right_click_menu=grp_rclick_menu["kaggle_username"+eee])],
 			[sg.Text("kaggle_token"), sg.Input(default_text="",key="kaggle_token"+eee,right_click_menu=grp_rclick_menu["kaggle_token"+eee])],
 			[sg.Text("huggingface_token"), sg.Input(default_text="",key="huggingface_token"+eee,right_click_menu=grp_rclick_menu["huggingface_token"+eee])],
+			[sg.Text("dropbox_app_key"), sg.Input(default_text="",key="dropbox_app_key"+eee,right_click_menu=grp_rclick_menu["dropbox_app_key"+eee])],
+			[sg.Text("dropbox_app_secret"), sg.Input(default_text="",key="dropbox_app_secret"+eee,right_click_menu=grp_rclick_menu["dropbox_app_secret"+eee])],
+			[sg.Text("dropbox_refresh_token"), sg.Input(default_text="",key="dropbox_refresh_token"+eee,right_click_menu=grp_rclick_menu["dropbox_refresh_token"+eee])],
+			[sg.Checkbox("dropbox upload",key="dropbox_upload"+eee)],
 			[sg.Button('Delete Cache', key='del_cache'+eee)],
 			[sg.Text("initial winodw location"),sg.Combo(default_value="center",key="iwl"+eee,values=["center","upper left"],enable_events=True)],
 			[sg.Button('SAVE', key='SAVE'+eee),sg.Button('EXIT', key='EXIT'+eee),sg.Button('MENU', key='MENU'+eee)]

@@ -19,6 +19,7 @@ from ..common.func import (
 	run_func
 )
 from .. import cache_dir
+from ..common.get_token import get_token
 
 eee="_make_safetensors_sdxl"
 
@@ -142,6 +143,7 @@ def makesafe2(base_path,loras,ws,out_path,vae,token="",win=0):
 	log.stamp(com="end")
 
 def makesafe(base_path,loras,ws,out_path,vae,token=""):
+	token,_,_,_=get_token("","","","")
 	params={
 		"base_path":base_path,
 		"loras":loras,

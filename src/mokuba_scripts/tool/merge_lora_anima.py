@@ -12,6 +12,7 @@ from ..common.func import (
 	run_func
 )
 from .. import cache_dir
+from ..common.get_token import get_token
 
 CLAMP_QUANTILE=0.99
 eee="_merge_lora_anima"
@@ -197,6 +198,7 @@ def mergelora(
 	dof=False,
 	token="",
 ):
+	token,_,_,_=get_token("","","","")
 	params={
 		"loras":loras,
 		"weights":weights,

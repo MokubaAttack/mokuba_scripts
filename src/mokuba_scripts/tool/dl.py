@@ -6,8 +6,10 @@ from ..common.func import (
 	run_func
 )
 from .. import cache_dir
+from ..common.get_token import get_token
 
-def dlc(ver_id,path,token):	
+def dlc(ver_id,path,token):
+	token,_,_,_=get_token(token,"","","")
 	params={
 		"ver_id":ver_id,
 		"path":path,
@@ -21,6 +23,7 @@ def dlc(ver_id,path,token):
 	run_func("civitai_dl",os.path.dirname(path))
 		
 def dlk(ownername,dataname,username,token,path):
+	_,_,username,token=get_token("","",username,token)
 	params={
 		"ownername":ownername,
 		"dataname":dataname,

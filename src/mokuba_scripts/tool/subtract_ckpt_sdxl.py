@@ -15,6 +15,7 @@ from ..common.func import (
 	run_func
 )
 from .. import cache_dir
+from ..common.get_token import get_token
 
 CLAMP_QUANTILE=0.99
 eee="_subtract_ckpt_sdxl"
@@ -155,6 +156,7 @@ def subtractckpt2(ckpts,dim,trans,teen1,teen2,out_path,token="",win=0):
 	log.stamp("end")
 	
 def subtractckpt(ckpts,dim,trans,teen1,teen2,out_path,token=""):
+	token,_,_,_=get_token("","","","")
 	params={
 		"ckpts":ckpts,
 		"dim":dim,

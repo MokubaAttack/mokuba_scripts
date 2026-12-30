@@ -22,6 +22,7 @@ from .. import (
 	cache_dir,
 	home_dir
 )
+from ..common.get_token import get_token
 
 eee="_merge_ckpt_anima"
 
@@ -404,6 +405,7 @@ def mergeckpt2(ckpts,ws,out_path,mode="normal",ff=True,v=0,token="",win=0):
 	log.stamp("end")
 	
 def mergeckpt(ckpts,ws,out_path,mode="normal",ff=True,v=0,token=""):
+	token,_,_,_=get_token("","","","")
 	params={
 		"ckpts":ckpts,
 		"ws":ws,

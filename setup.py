@@ -12,7 +12,7 @@ def extras_need(w):
 		tri="triton @ https://download-r2.pytorch.org/whl/triton-3.8.0-cp3"+v+"-cp3"+v+"-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
 	elif p=="win32":
 		p="win_amd64"
-		tri="triton-windows==3.8.0.post30"
+		tri="triton-windows==3.8.0.post29"
 	else:
 		need=[
 			"torch>=2.14.1",
@@ -44,7 +44,7 @@ def extras_need(w):
 if __name__=="__main__":
 	setup(
 		name='mokuba_scripts',
-		version='1.3.2',
+		version='1.3.3',
 		author='mokuba_attack',
 		author_email='mokuatta@nigge.rs',
 		package_dir={

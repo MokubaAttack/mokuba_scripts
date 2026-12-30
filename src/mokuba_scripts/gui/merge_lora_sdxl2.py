@@ -6,13 +6,14 @@ import os
 from ..tool.merge_lora_sdxl2 import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 class merge_lora_sdxl2:
-	def run(self,loras,weights,precision,save_precision,device,save_to,meta_dict,dof,token,win):
+	def run(self,loras,weights,precision,save_precision,device,save_to,meta_dict,dof,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"loras":loras,
 			"weights":weights,
@@ -97,17 +98,10 @@ class merge_lora_sdxl2:
 				meta={}
 				meta["id"]=str(ids).replace("[","").replace("]","").replace(" ","")
 				meta["weight"]=str(weights).replace("[","").replace("]","").replace(" ","")
-				
-				try:
-					with open(config_dir+"/token.json","r") as f:
-						d = json.load(f)
-					token=d["civitai_token"]
-				except:
-					token=""
 					
 				ok = sg.popup_ok_cancel(out_path,title='output file',keep_on_top=window.KeepOnTop)
 				if ok=="OK":
-					self.thread1 = threading.Thread(target=self.run,args=(names,weights,"float","fp16",None,out_path,meta,values["dof"+eee],token,window))
+					self.thread1 = threading.Thread(target=self.run,args=(names,weights,"float","fp16",None,out_path,meta,values["dof"+eee],window))
 					self.thread1.start()
 		return self,False
 		

@@ -19,6 +19,7 @@ from ..common.func import (
 	run_func
 )
 from .. import cache_dir
+from ..common.get_token import get_token
 
 eee="_merge_ckpt_sdxl"
 
@@ -260,6 +261,7 @@ def mergeckpt2(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token="",win=0
 	log.stamp("end")
 
 def mergeckpt(ckpts,weights,v,out_path,mode="normal",dp=0,seed=0,token=""):
+	token,_,_,_=get_token("","","","")
 	params={
 		"ckpts":ckpts,
 		"weights":weights,

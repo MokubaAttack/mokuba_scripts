@@ -5,26 +5,20 @@ import os
 
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 eee="_civitai_dl"
 
 class civitai_dl:
 	def run(self,i,path,win):
-		try:
-			with open(config_dir+"/token.json","r") as f:
-				d = json.load(f)
-			t=d["civitai_token"]
-		except:
-			t=""
-			
+		token,_,_,_=get_token("","","","")
 		params={
 			"ver_id":i,
 			"path":path,
-			"token":t,
+			"token":token,
 			"win":1
 		}
 		f=open(cache_dir+"/params.json","w")

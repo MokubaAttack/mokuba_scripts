@@ -6,13 +6,14 @@ import os
 from ..tool.subtract_ckpt_sdxl import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 class subtract_ckpt_sdxl:
-	def run(self,ckpts,dim,trans,teen1,teen2,out_path,token,win):
+	def run(self,ckpts,dim,trans,teen1,teen2,out_path,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"ckpts":ckpts,
 			"dim":dim,
@@ -79,15 +80,8 @@ class subtract_ckpt_sdxl:
 				trans_out=values["unet"+eee]
 				teen1_out=values["text1"+eee]
 				teen2_out=values["text2"+eee]
-
-				try:
-					with open(config_dir+"/token.json","r") as f:
-						d = json.load(f)
-					token=d["civitai_token"]
-				except:
-					token=""
 				
-				self.thread1 = threading.Thread(target=self.run,args=(paths,dim,trans_out,teen1_out,teen2_out,out_path,token,window))
+				self.thread1 = threading.Thread(target=self.run,args=(paths,dim,trans_out,teen1_out,teen2_out,out_path,window))
 				self.thread1.start()
 		return self,False
 		

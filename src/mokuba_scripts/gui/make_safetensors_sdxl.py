@@ -6,18 +6,14 @@ import os
 from ..tool.make_safetensors_sdxl import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 class make_safetensors_sdxl:
-	def run(self,base_path,loras,ws,out_path,vae,token,win):
-		log=log_time("make_safetensors_sdxl")
-		win.set_icon(pngbase64=red_icon)
-		for k in win.key_dict:
-			if k.startswith("RUN"):
-				win[k].Update(disabled=True)
+	def run(self,base_path,loras,ws,out_path,vae,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"base_path":base_path,
 			"loras":loras,
@@ -101,16 +97,9 @@ class make_safetensors_sdxl:
 				except:
 					weights.append(1.0)
 					window["w3"+eee].update("1.0")
-					
-			try:
-				with open(config_dir+"/token.json","r") as f:
-					d = json.load(f)
-				t=d["civitai_token"]
-			except:
-				t=""
 
 			if base_safe!="" and out_safe!="":
-				self.thread1 = threading.Thread(target=self.run,args=(base_safe,loras,weights,out_safe,vae_safe,t,window))
+				self.thread1 = threading.Thread(target=self.run,args=(base_safe,loras,weights,out_safe,vae_safe,window))
 				self.thread1.start()
 		return self,False
 					

@@ -16,6 +16,7 @@ from ..common.func import (
 	log_time,
 	SomeError
 )
+from ..common.get_token import get_token
 
 def mokuani2(
 	loras=[],
@@ -45,6 +46,7 @@ def mokuani2(
 	clip_skip=1,
 	gui=False,
 ):
+	token,url,_,_=get_token(token,url,"","")
 	params={
 	"loras":loras,
 	"lora_weights":lora_weights,
@@ -162,6 +164,7 @@ def mokusdxl2(
 	gpu_num=1,
 	gui=False,
 ):
+	token,url,_,_=get_token(token,url,"","")
 	params={
 	"loras":loras,
 	"lora_weights":lora_weights,
@@ -288,6 +291,7 @@ def mokusd2(
 	gpu_num=1,
 	gui=False,
 ):
+	token,url,_,_=get_token(token,url,"","")
 	params={
 	"loras":loras,
 	"lora_weights":lora_weights,
@@ -376,4 +380,3 @@ def mokusd2(
 			raise SomeError(cache_dir+"/error_"+start+".txt",out_folder)
 	else:
 		os.remove(cache_dir+"/error_"+start+".txt")
-

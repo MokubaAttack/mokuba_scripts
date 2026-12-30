@@ -6,13 +6,14 @@ import os
 from ..tool.make_safetensors_anima import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 class make_safetensors_anima:
-	def run(self,base_path,loras,ws,out_path,ff,token,win):
+	def run(self,base_path,loras,ws,out_path,ff,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"base_path":base_path,
 			"loras":loras,
@@ -102,16 +103,9 @@ class make_safetensors_anima:
 					window["w3"+eee].update("1.0")
 					
 			full_file=values["ff"+eee]
-			
-			try:
-				with open(config_dir+"/token.json","r") as f:
-					d = json.load(f)
-				t=d["civitai_token"]
-			except:
-				t=""
 
 			if base_safe!="" and out_safe!="":
-				self.thread1 = threading.Thread(target=self.run,args=(base_safe,loras,weights,out_safe,full_file,t,window))
+				self.thread1 = threading.Thread(target=self.run,args=(base_safe,loras,weights,out_safe,full_file,window))
 				self.thread1.start()
 		return self,False
 					

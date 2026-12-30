@@ -6,13 +6,14 @@ import os
 from ..tool.merge_ckpt_anima import eee
 from .. import (
 	home_dir,
-	cache_dir,
-	config_dir
+	cache_dir
 )
 from ..common.func import gui_func
+from ..common.get_token import get_token
 
 class merge_ckpt_anima:
-	def run(self,ckpts,ws,out_path,mode,ff,v,token,win):
+	def run(self,ckpts,ws,out_path,mode,ff,v,win):
+		token,_,_,_=get_token("","","","")
 		params={
 			"ckpts":ckpts,
 			"ws":ws,
@@ -166,15 +167,8 @@ class merge_ckpt_anima:
 					vae=2
 				else:
 					vae=0
-					
-				try:
-					with open(config_dir+"/token.json","r") as f:
-						d = json.load(f)
-					token=d["civitai_token"]
-				except:
-					token=""
 
-				self.thread1 = threading.Thread(target=self.run,args=(ckpts,weights,out_path,mode,ff,vae,token,window))
+				self.thread1 = threading.Thread(target=self.run,args=(ckpts,weights,out_path,mode,ff,vae,window))
 				self.thread1.start()
 		elif event=="block"+eee:
 			self.change_layout(window,values)
